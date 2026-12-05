@@ -1,15 +1,20 @@
 <view class="dream {{settings.reduced ? 'still' : ''}} {{panel === 'explore' ? 'map-mode' : ''}}" style="--top: {{top}}px; --bottom: {{bottom}}px; --nav-top: {{navTop}}px; --capsule-space: {{capsuleSpace}}px; --dialogue-top: {{dialogueTop}}px; --lumi-top: {{hitTop}}px; --lumi-height: {{hitHeight}}px"
   bindtouchstart="trackTouch" bindtouchmove="trackTouch" bindtouchend="resetTouch" bindtouchcancel="resetTouch">
-  <canvas id="dream-scene" class="scene" type="webgl" aria-hidden="true"></canvas>
+  <image class="dream-sky" src="{{panel === 'explore' ? '/assets/dream-map-sky.jpg' : '/assets/dream-home-sky.jpg'}}" mode="scaleToFill" aria-hidden="true" />
+  <view class="scene-backdrop {{maskScene ? 'scene-hidden' : ''}}" style="top:{{sceneTop}}px;bottom:{{sceneBottom}}px">
+    <canvas id="dream-scene" class="scene" type="webgl" aria-hidden="true"
+      bindtap="sceneTap" bindtouchstart="sceneStart" bindtouchmove="sceneMove" bindtouchend="sceneEnd" bindtouchcancel="mapCancel"></canvas>
+  </view>
+  <view class="dream-ui">
   <view class="shade" aria-hidden="true"></view>
 
   <view class="utility">
-    <button class="star-count" aria-label="学习星星 {{stars}} 颗" bindtap="openPanel" data-panel="stars">
+    <view class="star-count" role="button" aria-label="学习星星 {{stars}} 颗" bindtap="openPanel" data-panel="stars" hover-class="pressed">
       <image class="icon" src="/assets/star.svg" mode="aspectFit" /> <text>{{stars}}</text>
-    </button>
-    <button class="utility-icon" aria-label="家长中心" bindtap="openPanel" data-panel="parents">
+    </view>
+    <view class="utility-icon" role="button" aria-label="家长中心" bindtap="openPanel" data-panel="parents" hover-class="pressed">
       <image class="icon" src="/assets/parents.svg" mode="aspectFit" />
-    </button>
+    </view>
   </view>
 
   <view class="brand" wx:if="{{panel !== 'explore'}}">
@@ -19,13 +24,13 @@
   </view>
 
   <view class="encounter" wx:if="{{!panel && !flight}}">
-    <button wx:if="{{!voiceOpen}}" class="dialogue" bindtap="speak" aria-label="播放 {{phrase.en}}" hover-class="pressed">
+    <view wx:if="{{!voiceOpen}}" class="dialogue" role="button" bindtap="speak" aria-label="播放 {{phrase.en}}" hover-class="pressed">
       <view class="portrait"><image class="icon" src="/assets/sound.svg" mode="aspectFit" /></view>
       <view class="dialogue-copy">
         <text class="dialogue-en">{{phrase.en}}</text>
         <text class="dialogue-zh">{{phrase.zh}}</text>
       </view>
-    </button>
+    </view>
     <button class="lumi-touch" bindtap="interact" aria-label="和 Lumi 互动" hover-class="none"></button>
     <view wx:if="{{sceneFailed}}" class="fallback-lumi"><image src="/assets/lumi-preview.png" mode="aspectFit" /><button class="scene-status" bindtap="retryScene">重新载入 3D</button></view>
   </view>
@@ -56,12 +61,12 @@
   </view>
 
   <view class="launch" wx:if="{{!panel && !flight}}">
-    <button class="start" bindtap="startAdventure" hover-class="pressed">
+    <view class="start" role="button" bindtap="startAdventure" hover-class="pressed">
       <view class="start-orbit" aria-hidden="true"></view>
       <image class="start-star" src="/assets/star.svg" mode="aspectFit" />
       <view class="start-copy"><text>开启梦境</text><text class="start-en">START ADVENTURE</text></view>
       <image class="start-arrow" src="/assets/arrow.svg" mode="aspectFit" />
-    </button>
+    </view>
   </view>
 
   <view wx:if="{{panel === 'explore'}}" class="universe">
@@ -185,5 +190,6 @@
       <image class="tab-icon" src="{{item.icon}}" mode="aspectFit" />
       <text>{{item.label}}</text>
     </button>
+  </view>
   </view>
 </view>

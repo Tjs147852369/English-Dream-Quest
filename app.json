@@ -13,7 +13,50 @@
     {
       "root": "learning",
       "pages": [
-        "planet/index"
+        "planet/index",
+        "forest/index"
+      ]
+    },
+    {
+      "root": "worlds/fruit",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "worlds/rainbow",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "worlds/numbers",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "worlds/letters",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "worlds/stories",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "worlds/life",
+      "pages": [
+        "index"
+      ]
+    },
+    {
+      "root": "worlds/cabin",
+      "pages": [
+        "index"
       ]
     }
   ]

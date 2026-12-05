@@ -50,8 +50,8 @@
     <view wx:if="{{!target}}" class="map-caption">{{mapReady ? '拖动星空，选择一颗星球' : (sceneFailed || mapFailed) ? '简化地图 · 轻触星球开始探索' : '正在打开宇宙地图'}}</view>
     <view wx:else class="planet-sheet">
       <view class="planet-title"><view><text>{{target.english}}</text><view>{{target.name}}</view></view><button class="close-focus" aria-label="返回宇宙全景" bindtap="resetFocus">×</button></view>
-      <view class="planet-description"><text>{{target.topic}}</text><text>{{target.unlocked ? '已学习 ' + stats.learned + ' / 15' : '未开放'}}</text></view>
-      <button wx:if="{{target.unlocked}}" class="panel-button visit" bindtap="enterPlanet">进入动物星球 <text>›</text></button>
+      <view class="planet-description"><text>{{target.topic}}</text><text>{{target.unlocked ? '已学习 ' + target.learned + ' / ' + (target.count || 15) : '未开放'}}</text></view>
+      <button wx:if="{{target.unlocked}}" class="panel-button visit" bindtap="enterPlanet">进入{{target.name}} <text>›</text></button>
     </view>
     <view class="orbital-nav" aria-label="快速选择星球">
       <button wx:for="{{worlds}}" wx:key="id" class="planet-chip {{target.id === item.id ? 'chosen' : ''}} {{item.unlocked ? 'available' : 'locked'}}" style="--hue:{{item.hue}}"
@@ -60,8 +60,8 @@
   </view>
 
   <view wx:if="{{flight}}" class="flight-overlay">
-    <view class="flight-status"><text>{{flight === 'launch' ? 'LET’S GO!' : 'ANIMAL PLANET'}}</text>
-      <view>{{flight === 'launch' ? 'Lumi 正在启航' : '正在靠近动物星球'}}</view></view>
+    <view class="flight-status"><text>{{flight === 'launch' ? 'LET’S GO!' : 'PLANET ARRIVAL'}}</text>
+      <view>{{flight === 'launch' ? 'Lumi 正在启航' : '正在靠近' + target.name}}</view></view>
     <button class="skip-flight" bindtap="finishFlight">跳过 ›</button>
   </view>
 
@@ -75,6 +75,7 @@
         <block wx:if="{{panel === 'play'}}">
           <button class="panel-button" bindtap="openAnimal">进入动物星球 · 学习与小游戏</button>
           <button wx:if="{{stats.review > 0}}" class="panel-button secondary" bindtap="openReview">复习待练单词 · {{stats.review}} 个</button>
+          <button class="panel-button secondary" data-panel="explore" bindtap="openPanel">查看七大星球课程</button>
           <view class="subheading">听 Lumi 说英语</view>
           <button class="phrase-row" wx:for="{{phrases}}" wx:key="audio" data-index="{{index}}" bindtap="practice">
             <image class="icon" src="/assets/sound.svg" mode="aspectFit" />
@@ -98,7 +99,7 @@
         <block wx:elif="{{panel === 'parents'}}">
           <view class="metrics">
             <view><text>{{displayTime}}</text><text>今日学习</text></view>
-            <view><text>{{stats.learned}} / 15</text><text>已学习单词</text></view>
+            <view><text>{{stats.learned}} / {{courseTotal}}</text><text>已学习课程词句</text></view>
             <view><text>{{stats.mastered}}</text><text>已掌握</text></view>
             <view><text>{{stats.review}}</text><text>待复习</text></view>
             <view><text>{{stats.levels}}</text><text>完成关卡</text></view>
@@ -110,6 +111,7 @@
           </view>
           <view class="empty-note">最近学习 {{stats.last}} · 已作答 {{stats.attempts}} 次</view>
           <view class="subheading">学习与声音设置</view>
+          <view class="setting"><view><text>学习难度</text><text>年龄仅供参考，按孩子的能力调整</text></view><picker mode="selector" value="{{settings.difficulty - 1}}" range="{{difficulties}}" bindchange="changeDifficulty"><view class="picker-value">{{difficulties[settings.difficulty - 1]}} ›</view></picker></view>
           <view class="setting"><view><text>每日学习时长</text><text>到时暂停课程与小游戏</text></view><picker mode="selector" value="{{limitIndex}}" range="{{limitLabels}}" bindchange="changeLimit"><view class="picker-value">{{limitLabels[limitIndex]}} ›</view></picker></view>
           <view class="setting"><view><text>背景音乐</text><text>播放英语时自动降低音量</text></view><switch checked="{{settings.music}}" data-key="music" color="#49CFFF" bindchange="changeSwitch" /></view>
           <view class="setting"><view><text>英语语音</text><text>Lumi 引导与动物单词发音</text></view><switch checked="{{settings.voice}}" data-key="voice" color="#49CFFF" bindchange="changeSwitch" /></view>

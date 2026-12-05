@@ -27,6 +27,7 @@
         </view>
       </view>
       <button wx:if="{{reviewIds.length}}" class="review" bindtap="startReview"><text>复习 {{reviewIds.length}} 个单词</text><text>›</text></button>
+      <button class="review" bindtap="visitForest"><text>去溪光森林找动物</text><text>›</text></button>
       <view class="activity-heading">选择一项任务</view>
       <view class="activities">
         <button wx:for="{{modes}}" wx:key="id" class="activity" data-mode="{{item.id}}" bindtap="startGame" hover-class="pressed">

@@ -1,20 +1,46 @@
-# 英语梦游记 · English Dream Quest
+# 英语梦游记 · English Dream Quest V3
 
-## 本地运行
+## 运行与真机验证
 
-在微信开发者工具选择「导入项目」，目录选本文件所在文件夹。当前配置使用游客 AppID 和基础库 3.7.3，可替换成自己的测试 AppID 做真机预览。项目为原生微信小程序，无需安装 npm 依赖或配置后端。
+这是原有的原生微信小程序。用微信开发者工具导入本目录，选择基础库 3.7.3 或兼容版本，再点「编译」。无需 npm 依赖、账号系统或服务端。
 
-从首页选择「开启梦境」，飞行后点选动物星球。也可以直接进入「星空探险」或从「英语乐园」进入动物课程。其余六颗星球可聚焦查看主题，课程显示「未开放」。
+1. 从[微信官方页面](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)安装开发者工具，用拥有项目开发权限的微信账号登录。
+2. 本地查看可先用当前游客配置。真机预览时，在导入界面选择自己的小程序 AppID，并确认当前账号已添加为项目开发成员。
+3. 点「预览」，用 iOS 和 Android 微信扫码。检查拖动地图、陀螺仪、学习音轨、锁屏切回、画质切换和无 WebGL 降级。仅在启用命令行 CI 预览或上传时，需要另在微信公众平台配置 CI 凭据。密钥保留在本机环境。 [微信官方 CI 说明](https://github.com/wechat-miniprogram/miniprogram-ci-dist)
+4. 用开发者工具的包体分析和真机调试核对最终包体、场景恢复与低端设备性能。
 
-运行本地回归测试需要 Node.js 18 及以上版本。
+自动化检查使用 Node.js 18 或以上版本。
 
 ```sh
-node --test tests/v2.test.cjs
+node --test tests/*.test.cjs
 ```
 
-## 学习数据与资源
+## 课程与素材
 
-- 只在设备本地保存设置、答题、时长和积分，首次运行保留 V1 已获得的短句积分。课程播放完成、关闭声音后主动学习，或在练习中答对该词会记录「已学习」。达到跨玩法答对次数和正确率要求才计作「已掌握」。
-- 语音由 Piper 的 [美式英语 LJSpeech 模型](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD) 离线生成。模型卡标明训练数据为 [公有领域语料](https://keithito.com/LJ-Speech-Dataset/)。项目只打包生成后的语音。背景音乐和提示音为本项目合成。学习资源随动物星球分包加载。
-- 动物插画由内置 ImageGen 生成后分切保存为 `learning/assets/animals/*.jpg`。提示词要求制作一张 5 列 3 行的无文字图集，每格一只全身动物，软质 3D 童话质感、柔和光线、浅鼠尾草色背景。按课程顺序排列猫、狗、兔子、熊、狮子、老虎、大象、猴子、熊猫、鸭子、鸟、鱼、长颈鹿、狐狸和企鹅，各动物保持可辨识的物种特征。
-- Lumi 和星球使用项目内程序化网格。以后可导入原创 GLB，约定材质和颜色插槽、头部与肢体骨骼、天线、双推进器挂点，以及眼睛与嘴部表情绑定。先从现有动作状态导出一对一的动画命名和时长，再选支持微信 Canvas WebGL 1 的 GLB 读取器，分段验证解码、材质和动画。保留程序化模型作为资源加载失败时的绘制路径。当前版本未引入 GLB 读取器。
+七颗星球共有 129 个词句或绘本画面，以及 27 种小游戏。字母课程单独播放字母名称和代表性字母音，Q 在常见的 qu 组合中示范。短元音和 CVC 的顺序参考系统拼读中先学习辅音和短元音的做法。课程为本项目自编。 [UFLI 拼读范围与顺序](https://ufli.education.ufl.edu/wp-content/uploads/2022/01/UFLI-Scope-and-Sequence-5-21-2.pdf)
+
+语音使用 Piper 的美式英语 LJSpeech 模型离线生成。字母音通过显式 IPA 音素序列单独合成。发布前仍需由英语教师或配音人员听审，尤其核对孤立塞音和短元音。背景音和提示音为本项目合成。 [Piper 音色说明](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD)
+
+主要美术使用内置 ImageGen，按以下提示制作并分切为项目内资源。
+
+| 资源目录 | 生成提示 |
+| --- | --- |
+| `learning/assets/animals/` | 5×3 无字图集，15 只可辨认动物的全身肖像，柔软 3D 材质和浅鼠尾草背景 |
+| `learning/assets/forest/` | 金色树隙光、瀑布、溪流和木桥的低视角童话森林。互动动物沿用原图，狗尾巴和鸟翼从同一插画分层 |
+| `worlds/fruit/assets/` | 4×3 无字水果图集，奶油背景。另一张为清晨果园，含巨型苹果、篮子和暖灯果汁小屋 |
+| `worlds/rainbow/assets/`、`worlds/numbers/assets/`、`worlds/letters/assets/`、`worlds/life/assets/` | 统一画风的四格场景图，依次为虹桥城堡、数字轨道城市、字母广场和微型生活小镇 |
+| `worlds/stories/assets/` | 两行各四格的原创绘本，红狐狸 Mira 和蓝鸟 Pip 在月色森林里种下一颗星星花，并找回湖边灯笼的光 |
+| `worlds/cabin/assets/` | 暖金室内光、紫蓝软装、星空圆窗、专属充电床和书架的原创宇宙卧室 |
+
+## 渲染与数据
+
+- 首页与星球地图实时绘制。学习场景和小屋采用原创绘景、实时 3D 道具和同一套 Lumi 模型。无 WebGL 时保留插画、课程和触摸交互。
+- 每颗星球和小屋各有分包。离开 3D 场景释放环境缓冲区，切到后台停止音频和绘制。低、中、高画质沿用同一课程入口。预览截图和测试不计入运行包。
+- 保留 V1 迁移规则及 V2 存储键。新增字段按需写入本地记录。答题、完成关卡和主动学习决定成长记录。每日任务可略过。
+- 已检查 Blender 5.2 LTS。当前使用原程序化 Lumi，并提供 `createScene(canvas, { characterFactory })` 替换入口。替换实现应返回带 `draw` 方法的角色，复用现有姿态参数、装备槽和场景变换。正式 GLB 还需统一骨骼映射、面罩表情和推进器挂点，再验证微信端解码、内存和变体切换。当前未打包 GLB 或 GLB 加载器。
+
+## 交付预览
+
+[首页与 Lumi](previews/home.jpg) · [星图和七颗星球](previews/planets.jpg) · [梦境小屋](previews/cabin.jpg)
+
+预览来自本地浏览器的完整交互测试，画面里的积分与进度属于测试会话。图片已在打包配置中排除。

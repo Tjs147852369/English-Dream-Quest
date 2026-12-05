@@ -1,0 +1,50 @@
+<view class="room {{reduced ? 'still' : ''}} {{lampOn ? 'lit' : 'dimmed'}}" style="--safe:{{bottom}}px;--nav:{{top}}px"
+ bindtouchmove="sceneryTouch" bindtouchend="sceneryReset" bindtouchcancel="sceneryReset">
+  <image class="room-art" src="/worlds/cabin/assets/room.jpg" mode="aspectFill" />
+  <canvas id="environment" class="room-canvas" type="webgl" />
+  <view class="room-shade"></view>
+  <view class="room-nav">
+    <button bindtap="back" aria-label="返回">‹</button><view><image src="/assets/star.svg" mode="aspectFit" />{{stars}}</view>
+  </view>
+  <view class="room-title"><text>DREAM CABIN</text><view>梦境小屋</view></view>
+  <button wx:for="{{spots}}" wx:key="id" class="hotspot" style="left:{{item.x}}%;top:{{item.y}}%" data-id="{{item.id}}" bindtap="furniture">{{item.label}}</button>
+  <view wx:if="{{message}}" class="room-message">{{message}}</view>
+  <view class="room-actions">
+    <button data-id="wardrobe" bindtap="showSheet">装备与家具 <text>›</text></button>
+    <button data-id="wall" bindtap="showSheet">成长与图鉴 <text>›</text></button>
+  </view>
+
+  <view wx:if="{{sheet}}" class="sheet-wrap">
+    <view class="room-sheet">
+      <view class="room-sheet-title"><text>{{sheet === 'wardrobe' ? '装备与家具' : tab === 'book' ? collectionTitle + '图鉴' : '成长与图鉴'}}</text><button aria-label="关闭" bindtap="closeSheet">×</button></view>
+      <scroll-view scroll-y class="sheet-body" enhanced>
+        <block wx:if="{{sheet === 'wardrobe'}}">
+          <view class="placement"><text>装饰摆放位置</text>
+            <button data-side="left" class="{{layout==='left'?'on':''}}" bindtap="place">左侧</button>
+            <button data-side="right" class="{{layout==='right'?'on':''}}" bindtap="place">右侧</button>
+          </view>
+          <view wx:for="{{store}}" wx:key="id" class="room-row">
+            <view class="room-dot" style="background:{{item.tone}}"></view>
+            <view><text>{{item.name}}</text><text>{{item.active ? '使用中' : item.owned ? '已拥有' : item.cost + ' 颗星星'}}</text></view>
+            <button data-id="{{item.id}}" bindtap="trade">{{item.active ? '收起' : item.owned ? '使用' : '兑换'}}</button>
+          </view>
+        </block>
+        <block wx:elif="{{tab === 'book'}}">
+          <button data-id="wall" bindtap="showSheet" class="book-back">‹ 返回成就墙</button>
+          <view wx:if="{{!collection.length}}" class="empty-collection">在这颗星球学到的新词会出现在这里。</view>
+          <view wx:for="{{collection}}" wx:key="key" class="room-row"><view><text>{{item.en}}</text><text>{{item.zh}}</text></view><text>{{item.ready ? '已掌握' : '已接触'}}</text></view>
+        </block>
+        <block wx:else>
+          <view class="growth-top"><text>等级 {{growth.level}}</text><text>徽章 {{growth.badges}} / 7</text><text>完成 {{growth.cleared}} 关</text></view>
+          <view class="room-subtitle">今日小任务</view>
+          <view wx:for="{{growth.missions}}" wx:key="id" class="mission"><text>{{item.name}}</text><text>{{item.current}} / {{item.target}}</text></view>
+          <view class="room-subtitle">星球徽章与收藏图鉴</view>
+          <button wx:for="{{growth.planets}}" wx:key="id" class="room-row" data-id="{{item.id}}" bindtap="chooseBook">
+            <image class="{{item.badge ? 'awarded' : 'pending'}}" src="/assets/star.svg" mode="aspectFit" />
+            <view><text>{{item.name}}</text><text>{{item.learned}} / {{item.full}} · 已掌握 {{item.mastered}}</text></view><text>›</text>
+          </button>
+        </block>
+      </scroll-view>
+    </view>
+  </view>
+</view>

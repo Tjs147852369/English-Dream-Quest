@@ -45,7 +45,7 @@ Page({
     this.timer = setInterval(() => this.tick(), 3000)
     if (this.welcome) {
       this.welcome = false
-      audio.music()
+      audio.music('/learning/assets/forest/forest.mp3')
       if (!this.data.limit) this.say(clips + 'welcome.mp3')
     }
     if (this.reviewOnLoad) {
@@ -113,7 +113,7 @@ Page({
 
   refresh() {
     this.setData({
-      stars: progress.stars(this.state), stats: progress.summary(this.state),
+      stars: progress.stars(this.state), stats: { ...progress.summary(this.state), learned: words.filter(word=>this.state.words[word.id]?.seen || this.state.words[word.id]?.correct).length },
       reviewIds: progress.review(this.state, 5), known: Object.fromEntries(words.filter(word => this.state.words[word.id]?.seen || this.state.words[word.id]?.correct).map(word => [word.id,true]))
     })
     this.tick()
@@ -136,7 +136,7 @@ Page({
   },
 
   say(path, options = {}) {
-    audio.music()
+    audio.music('/learning/assets/forest/forest.mp3')
     return audio.speak(path, {
       play: seconds => { if (!options.keepPose && this.guide) this.guide.play('Speaking', Math.max(1.15, seconds || 2)) },
       end: options.end,
@@ -157,6 +157,8 @@ Page({
     this.setData({ screen: 'hub', phase: '', feedback: '', animate: false })
     this.refresh()
   },
+
+  visitForest() { wx.navigateTo({ url:'/learning/forest/index' }) },
 
   openLesson() {
     this.tick()
@@ -196,6 +198,7 @@ Page({
     }
     this.say(lesson ? word.lineAudio : word.wordAudio, { end: () => {
       progress.learn(this.state, word.id)
+      progress.describe(this.state,word.id,word)
       this.save()
     } })
   },

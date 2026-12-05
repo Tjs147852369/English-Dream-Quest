@@ -1,0 +1,104 @@
+<view class="course {{reduced ? 'still' : ''}}" style="--safe:{{bottom}}px;--nav:{{top}}px;--accent:{{course.accent}};--tone:{{course.tone}}" bindtouchstart="mark">
+  <view class="course-nav">
+    <button class="course-back" bindtap="back" aria-label="返回">‹</button>
+    <view class="course-stars"><image src="/assets/star.svg" mode="aspectFit" />{{stars}}</view>
+    <button class="course-audio" bindtap="toggleAudio">{{pausedAudio ? '继续声音' : '暂停声音'}}</button>
+  </view>
+  <view class="course-title"><text>{{course.english}}</text><view>{{view === 'hub' ? course.name : view === 'lesson' ? chapter : mode.label}}</view></view>
+  <view class="place-art {{view !== 'hub' ? 'off' : ''}}" bindtouchmove="sceneryTouch" bindtouchend="sceneryReset" bindtouchcancel="sceneryReset">
+        <image wx:if="{{course.preview}}" src="{{course.preview}}" mode="aspectFill" />
+        <canvas type="webgl" id="environment" />
+        <view class="place-copy"><text>{{course.site}}</text><text>{{course.intro}}</text></view>
+      </view>
+  <scroll-view scroll-y class="course-body" enhanced show-scrollbar="{{false}}">
+    <block wx:if="{{view === 'hub'}}">
+      <view class="course-summary"><text>{{levelLabel}}</text><text>已学习 {{learned}} / {{course.fullCount}}</text></view>
+      <button wx:if="{{canReview}}" class="course-review" bindtap="reviewCourse">回想练习 <text>›</text></button>
+      <view class="group-name">学习章节</view>
+      <button wx:for="{{chapters}}" wx:key="id" class="course-row" bindtap="openChapter" data-id="{{item.id}}" disabled="{{!item.allowed}}">
+        <view class="row-bead"></view><text>{{item.label}}</text><text>{{item.allowed ? item.count + ' 课' : '等级 ' + item.level}}</text><text>›</text>
+      </button>
+      <view class="group-name">小游戏</view>
+      <button wx:for="{{modes}}" wx:key="id" class="course-row activity-row" bindtap="openMode" data-id="{{item.id}}" disabled="{{!item.allowed}}">
+        <image src="/assets/star.svg" mode="aspectFit" /><text>{{item.label}}</text><text>{{item.allowed ? '' : '等级 ' + item.level}}</text><text>›</text>
+      </button>
+    </block>
+
+    <block wx:elif="{{view === 'lesson'}}">
+      <view class="journey"><text>{{index+1}} / {{length}}</text><text>{{levelLabel}}</text></view>
+      <button class="study-art" data-kind="name" bindtap="hear" aria-label="播放 {{lesson.en}}">
+        <image wx:if="{{lesson.image}}" src="{{lesson.image}}" mode="aspectFit" />
+        <view wx:elif="{{lesson.color}}" class="large-color" style="background:{{lesson.color}}"></view>
+        <view wx:elif="{{lesson.shape}}" class="glyph shape-{{lesson.shape}}"></view>
+        <view wx:elif="{{lesson.amount}}" class="amount-glyph">{{lesson.amount}}</view>
+        <view wx:else class="amount-glyph letter-glyph">{{lesson.glyph || lesson.en}}</view>
+        <view class="read-chip"><image src="/assets/sound.svg" mode="aspectFit" />听一听</view>
+      </button>
+      <view class="study-word"><text>{{lesson.en}}</text><text wx:if="{{!lesson.story || showChinese}}">{{lesson.zh}}</text></view>
+      <button wx:if="{{lesson.story}}" class="minor" bindtap="discover">{{found ? '已发现 · ' + lesson.object : '发现画面里的' + lesson.object}}</button>
+      <button wx:if="{{lesson.story}}" class="minor" bindtap="chinese">{{showChinese ? '隐藏中文' : '查看中文'}}</button>
+      <view wx:if="{{lesson.sound}}" class="sounds">
+        <button data-kind="name" bindtap="hear">字母名称</button>
+        <button data-kind="sound" bindtap="hear">常见字母音 /{{lesson.sound}}/</button>
+      </view>
+      <button wx:if="{{lesson.example}}" class="example-line" data-kind="example" bindtap="hear">
+        <image src="/assets/sound.svg" mode="aspectFit" /><text>{{lesson.example}}</text>
+      </button>
+      <view class="paging">
+        <button bindtap="shift" data-delta="-1" disabled="{{index === 0}}" aria-label="上一课">‹</button>
+        <text>{{index+1}} / {{length}}</text>
+        <button bindtap="shift" data-delta="1" disabled="{{index+1 >= length}}" aria-label="下一课">›</button>
+      </view>
+      <button wx:if="{{index+1 >= length}}" class="course-action" bindtap="back">返回章节与小游戏</button>
+    </block>
+
+    <block wx:elif="{{view === 'play'}}">
+      <view class="journey"><text>{{done ? total : step+1}} / {{total}}</text><text>{{mode.label}}</text></view>
+      <view class="bar"><view style="width:{{progressBar}}%"></view></view>
+      <view wx:if="{{done}}" class="result">
+        <image src="/assets/star.svg" mode="aspectFit" /><view>探险完成</view><text>答对 / 作答 {{score}} · 共得 {{earned}} 星</text>
+        <button class="course-action" bindtap="back">返回 {{course.name}}</button>
+      </view>
+      <block wx:else>
+        <view class="instruction">{{question.prompt}}</view>
+        <button wx:if="{{question.voice}}" class="course-prompt" bindtap="playPrompt">
+          <image src="/assets/sound.svg" mode="aspectFit" />听提示
+        </button>
+        <button wx:if="{{question.listen}}" class="minor" bindtap="toggleHint">{{hint ? '隐藏文字' : '文字提示'}}</button>
+        <view wx:if="{{mode.style === 'paint'}}" class="paint-cloud" style="--paint:{{colored || '#b8c9e5'}}"></view>
+        <view wx:if="{{question.pattern}}" class="pattern">
+          <view wx:for="{{question.pattern}}" wx:key="index" style="background:{{item}}"></view><text>?</text>
+        </view>
+        <view wx:if="{{question.showGroups}}" class="compare-groups">
+          <view wx:for="{{question.showGroups}}" wx:key="id" class="count-dots">
+            <image wx:for="{{item.dots}}" wx:for-item="dot" wx:key="*this" src="/assets/star.svg" mode="aspectFit" />
+          </view>
+        </view>
+        <view wx:if="{{question.dots.length}}" class="count-dots">
+          <image wx:for="{{question.dots}}" wx:key="*this" src="/assets/star.svg" mode="aspectFit" />
+        </view>
+        <view wx:if="{{mode.style === 'shape'}}" class="shape-silhouette {{correct ? 'placed' : ''}}"><view class="glyph shape-{{question.clue}}"></view></view>
+        <view wx:if="{{question.showWord && question.word.image}}" class="clue-art">
+          <image src="{{question.word.image}}" mode="aspectFit" />
+        </view>
+        <view wx:if="{{hint || (question.listen && (!hasVoice || pausedAudio)) || (!question.listen && mode.style !== 'count' && mode.style !== 'shape' && !question.pattern && !question.showWord && !question.scripted)}}" class="word-clue">{{question.hint || question.word.en}}</view>
+        <view wx:if="{{question.correct.length > 1}}" class="ingredient-line">已选 {{selection.length}} / {{question.correct.length}}</view>
+        <view class="pick-grid">
+          <button wx:for="{{question.choices}}" wx:key="id" class="pick {{selected[item.id] ? 'picked' : ''}}" data-id="{{item.id}}"
+            bindtap="pick" aria-label="{{item.zh || item.en}}" hover-class="pressed">
+            <image wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFit" />
+            <view wx:elif="{{item.color}}" class="choice-color" style="background:{{item.color}}"></view>
+            <view wx:elif="{{item.shape}}" class="glyph shape-{{item.shape}}"></view>
+            <text>{{question.englishOptions ? item.en : item.zh || item.glyph || item.en}}</text><text wx:if="{{question.englishOptions && difficulty === 1 && item.zh}}" class="trans">{{item.zh}}</text>
+          </button>
+        </view>
+        <view wx:if="{{mode.ordered && selectionLabels.length}}" class="order-tray">
+          <text wx:for="{{selectionLabels}}" wx:key="id">{{item.label}}</text>
+        </view>
+        <button wx:if="{{mode.style === 'juice' && !correct && selection.length === question.correct.length}}" class="course-action mix" bindtap="mix">调成果汁</button>
+        <view class="feedback" aria-live="polite">{{feedback}}</view>
+        <button wx:if="{{correct}}" class="course-action" bindtap="next">{{step+1===total ? '完成任务' : '下一题'}} <text>›</text></button>
+      </block>
+    </block>
+  </scroll-view>
+</view>

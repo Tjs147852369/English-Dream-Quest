@@ -1,6 +1,7 @@
 const { createScene } = require('../../lib/scene')
 const { worlds, phrases } = require('../../lib/worlds')
 const progress = require('../../lib/progress')
+const { growth, catalog }=require('../../lib/growth')
 const audio = require('../../lib/audio')
 
 const tabs = [
@@ -16,7 +17,7 @@ const panels = {
   stars: ['学习星星', 'My Stars'],
   parents: ['家长中心', 'Parents']
 }
-const gestures = ['Greeting', 'Curious', 'Fly', 'Happy', 'Thinking', 'Listening', 'Survey', 'Shy', 'Surprise', 'Approach']
+const gestures = ['Greeting', 'Curious', 'Fly', 'Happy', 'Thinking', 'Listening', 'Survey', 'Shy', 'Surprise', 'Approach', 'Clap', 'Stretch', 'Inspect', 'Goodbye']
 const limits = [0, 5, 10, 15, 20, 30, 45, 60]
 const qualityIds = ['low', 'medium', 'high']
 
@@ -33,8 +34,8 @@ Page({
   data: {
     tabs, worlds, phrases, phrase: phrases[0], stars: 0, activeTab: 'home', panel: '', panelTitle: '', panelEnglish: '',
     target: null, flight: '', pausedAudio: false, sceneFailed: false, mapFailed: false, mapReady: false, settings: {},
-    stats: {}, shop: [], cabinDecor: false, limitLabels: limits.map(value => value ? value + ' 分钟' : '不限时'),
-    qualities: ['低', '中', '高'], limitIndex: 4, qualityIndex: 1,
+    stats: {}, courseTotal:catalog.reduce((sum,topic)=>sum+topic.full,0), shop: [], cabinDecor: false, limitLabels: limits.map(value => value ? value + ' 分钟' : '不限时'),
+    difficulties:['萌芽启蒙','星光成长','梦境探索'], qualities: ['低', '中', '高'], limitIndex: 4, qualityIndex: 1,
     top: 26, bottom: 0, navTop: 77, capsuleSpace: 104, dialogueTop: 224, hitTop: 285, hitHeight: 283
   },
 
@@ -81,6 +82,9 @@ Page({
     const { settings, equipped, owned } = this.state
     const stats = progress.summary(this.state)
     const displayTime = stats.minutes ? stats.minutes + ' 分钟' : stats.seconds ? '不足 1 分钟' : '0 分钟'
+    const current = this.data.target
+    const topic = current ? growth(this.state).planets.find(planet=>planet.id===(current.route||current.id)) : null
+    if (topic && current.learned!==topic.learned) this.setData({ target:{...current,learned:topic.learned} })
     const shop = progress.items.map(item => ({ ...item, owned: Boolean(owned[item.id]), active: equipped[item.slot] === item.id }))
     this.setData({ settings, stats, shop, stars: stats.stars, displayTime, cabinDecor: Boolean(equipped.cabin),
       qualityIndex: Math.max(0, qualityIds.indexOf(settings.quality)), limitIndex: Math.max(0, limits.indexOf(settings.limit)) })
@@ -292,7 +296,9 @@ Page({
     if (flight === 'launch') {
       this.setPanel('explore', true)
     } else if (flight === 'landing') {
-      this.openLearning(false, true)
+      const target=this.data.target
+      if(target?.route) this.openPlanetCourse(target)
+      else this.openLearning(false, true)
     }
   },
 
@@ -310,7 +316,10 @@ Page({
   },
 
   openPanel(event) {
-    if (!this.data.flight && !this.navigating) this.setPanel(event.currentTarget.dataset.panel)
+    if(this.data.flight || this.navigating)return
+    const id=event.currentTarget.dataset.panel
+    if(id==='cabin'){this.openPlanetCourse({route:'cabin',id:'cabin'});return}
+    this.setPanel(id)
   },
 
   goHome() { this.setPanel('home') },
@@ -348,7 +357,8 @@ Page({
     if (this.scene && this.isMap) this.scene.focus(id)
     audio.music()
     audio.sound('select')
-    this.setData({ target })
+    const topic=growth(this.state).planets.find(item=>item.id===(target.route||target.id))
+    this.setData({ target:{...target,learned:topic?.learned||0} })
   },
 
   resetFocus() {
@@ -366,14 +376,28 @@ Page({
     this.flightTimer = setTimeout(() => this.finishFlight(), this.state.settings.reduced || !this.isMap ? 250 : 1010)
   },
 
+  openPlanetCourse(target,review=false) {
+    if(this.navigating || !target?.route) return
+    this.navigating=true
+    wx.navigateTo({url:'/worlds/'+target.route+'/index'+(review?'?review=1':''),
+      fail:()=>{ if(this.scene) this.scene.focus(target.id);wx.showToast({title:'请再试一次',icon:'none'}) },
+      complete:()=>{this.navigating=false} })
+  },
+
   openAnimal() { this.openLearning(false, false) },
-  openReview() { this.openLearning(true, false) },
+  openReview() {
+    const key=progress.review(this.state,1)[0] || ''
+    const route=key.includes(':') ? key.split(':')[0] : ''
+    const destination=worlds.find(world=>world.route===route)
+    if(destination)this.openPlanetCourse(destination,true)
+    else this.openLearning(true,false)
+  },
 
   openLearning(review, welcome) {
     if (this.navigating) return
     this.navigating = true
     wx.navigateTo({
-      url: '/learning/planet/index?welcome=' + (welcome ? '1' : '0') + '&review=' + (review ? '1' : '0'),
+      url: welcome ? '/learning/forest/index' : '/learning/planet/index?review=' + (review ? '1' : '0'),
       fail: () => {
         if (this.scene && this.data.target) this.scene.focus(this.data.target.id)
         wx.showToast({ title: '暂时无法进入，试一次吧', icon: 'none' })
@@ -392,7 +416,7 @@ Page({
     if (!ok) return wx.showToast({ title: '再收集一些学习星星吧', icon: 'none' })
     this.save()
     if (!owned) audio.sound('star')
-    if (this.scene) this.scene.play(item.slot === 'dance' && this.state.equipped.dance ? 'Dance' : 'Happy')
+    if (this.scene) this.scene.play(item.slot === 'dance' && this.state.equipped.dance ? 'Dance' : 'Outfit')
   },
 
   changeSwitch(event) {
@@ -413,6 +437,13 @@ Page({
   changeVolume(event) {
     const key = event.currentTarget.dataset.key === 'voiceVolume' ? 'voiceVolume' : 'volume'
     this.state.settings[key] = Math.max(0, clamp(Number(event.detail.value) / 100, 1))
+    this.save()
+  },
+
+  changeDifficulty(event) {
+    const difficulty=Number(event.detail.value)+1
+    if(![1,2,3].includes(difficulty))return
+    this.state.settings.difficulty=difficulty
     this.save()
   },
 

@@ -35,7 +35,7 @@ Page({
     const topic=protocol.context(query.topic)
     this.entry=protocol.activities.includes(query.mode)?query.mode:''
     this.focus=/^[a-z0-9-]{1,36}$/i.test(query.focus||'')?query.focus:''
-    this.setData({top:capsule?.height?capsule.top:(info.statusBarHeight||20)+5,
+    this.setData({lite:query.lite==='1',modes:query.lite==='1'?modes.slice(0,2):modes,top:capsule?.height?capsule.top:(info.statusBarHeight||20)+5,
       bottom:Math.max(8,info.safeArea?info.screenHeight-info.safeArea.bottom:8),topic,topicName:topics[topic]})
   },
 
@@ -64,7 +64,7 @@ Page({
       try {
         this.scene=createScene(stage.node,{companion:true})
         this.scene.configure(this.learning.settings,this.learning.equipped)
-        this.scene.resize(stage.width,stage.height,1.35,{origin:stage.height*.63,span:stage.height*.91})
+        this.scene.resize(stage.width,stage.height,wx.getWindowInfo?.()?.pixelRatio || 1.5,{origin:stage.height*.63,span:stage.height*.91})
         this.scene.resume()
         this.scene.play('Curious')
         this.setData({guide:true})

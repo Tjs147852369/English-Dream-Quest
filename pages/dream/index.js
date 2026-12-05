@@ -119,7 +119,7 @@ Page({
     const brandHeight = Math.min(106, width * .126 + 43)
     const dialogueTop = Math.max(navTop + brandHeight, height * .25)
     const talking=this.data.voiceOpen
-    const hitTop = talking ? navTop + (height < 690 ? 72 : 86) : dialogueTop + 72
+    const hitTop = talking ? navTop + (height < 690 ? 72 : 86) : dialogueTop + 56
     const hitBottom = height - bottom - (talking ? (height < 690 ? 304 : 331) : 206)
     this.setData({ top, bottom, navTop, capsuleSpace: hasCapsule ? width - capsule.left + 10 : 18,
       dialogueTop, hitTop, hitHeight: Math.max(0, hitBottom - hitTop) })
@@ -135,7 +135,7 @@ Page({
     const origin = hitTop + Math.max(0, hitBottom - hitTop - span) * .48 + span * .568
     const map = panel === 'explore'
     const sceneTop = Math.round(map ? navTop + 69 : flight ? navTop + 12 : hitTop)
-    const sceneBottom = Math.round(bottom + (flight ? 107 : map ? (target ? 265 : 157) : voiceOpen ? (height < 690 ? 304 : 331) : 200))
+    const sceneBottom = Math.round(bottom + (flight ? 107 : map ? (target ? 263 : 157) : voiceOpen ? (height < 690 ? 304 : 331) : 200))
     const covered = panel && !map || sceneFailed
     const maskScene = !!covered || height - sceneTop - sceneBottom < 30
     const stage = {span, origin, clip:{top:sceneTop, bottom:sceneBottom}}
@@ -387,19 +387,18 @@ Page({
   },
 
   enterPlanet() {
-    if (!this.data.target || !this.data.target.unlocked || this.data.flight || this.navigating) return
-    this.setData({ flight: 'landing' })
-    this.layoutScene()
-    audio.music()
-    audio.sound('flight')
-    if (this.scene) this.scene.focus(this.data.target.id, true)
-    this.flightTimer = setTimeout(() => this.finishFlight(), this.state.settings.reduced || !this.isMap ? 250 : 1010)
+    if (!this.data.target || this.data.flight || this.navigating) return
+    const target=this.data.target
+    audio.sound('select')
+    if(target.route)this.openPlanetCourse(target,false,true)
+    else this.openLearning(false,false,true)
   },
 
-  openPlanetCourse(target,review=false) {
+  openPlanetCourse(target,review=false,learn=false) {
     if(this.navigating || !target?.route) return
     this.navigating=true
-    wx.navigateTo({url:'/worlds/'+target.route+'/index'+(review?'?review=1':''),
+    const query=review?'?review=1':learn?'?learn=1':''
+    wx.navigateTo({url:'/worlds/'+target.route+'/index'+query,
       fail:()=>{ if(this.scene) this.scene.focus(target.id);wx.showToast({title:'请再试一次',icon:'none'}) },
       complete:()=>{this.navigating=false} })
   },
@@ -413,11 +412,11 @@ Page({
     else this.openLearning(true,false)
   },
 
-  openLearning(review, welcome) {
+  openLearning(review, welcome, learn=false) {
     if (this.navigating) return
     this.navigating = true
     wx.navigateTo({
-      url: welcome ? '/learning/forest/index' : '/learning/planet/index?review=' + (review ? '1' : '0'),
+      url: welcome ? '/learning/forest/index' : '/learning/planet/index?' + (learn ? 'learn=1' : 'review=' + (review ? '1' : '0')),
       fail: () => {
         if (this.scene && this.data.target) this.scene.focus(this.data.target.id)
         wx.showToast({ title: '暂时无法进入，试一次吧', icon: 'none' })

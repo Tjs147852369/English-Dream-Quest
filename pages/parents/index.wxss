@@ -32,3 +32,12 @@
 .privacy-copy text:nth-child(odd){color:#eff6ff;font-weight:640}
 .parent-data-buttons{display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px}
 .erase{color:#ffc8d3}
+.settings-header view view{font-weight:650}
+.settings-group{background:#a4b8e70c;border-color:#a9c3ef20;padding:9px 13px 5px;border-radius:17px}
+.simple-record{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:8px 0;gap:7px}
+.simple-record view{display:flex;flex-direction:column;gap:4px}
+.simple-record view text:first-child{font-size:19px;color:#f3f7ff;font-weight:620}
+.simple-record view text:last-child{font-size:11px;color:#c3d3ec}
+.record-detail{padding-bottom:7px}
+.setting{border-color:#a8c0f227}
+.setting>text{color:#c8e2f6;font-size:12px;white-space:nowrap}

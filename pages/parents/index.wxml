@@ -1,6 +1,6 @@
 <view class="settings-screen" style="--top:{{top}}px;--safe:{{bottom}}px">
   <view class="settings-header">
-    <view><text>FOR GROWN-UPS</text><view>{{privacy ? '隐私与数据' : '家长中心'}}</view></view>
+    <view><view>{{privacy ? '隐私与数据' : '家长中心'}}</view></view>
     <close-button bind:close="finish" />
   </view>
   <scroll-view class="settings-scroll" scroll-y enhanced show-scrollbar="{{false}}">
@@ -16,53 +16,58 @@
       </view>
     </block>
     <block wx:else>
-      <view class="settings-group"><view class="group-title">学习概览</view>
-        <view class="metrics">
-            <view><text>{{displayTime}}</text><text>今日学习</text></view>
-            <view><text>{{stats.learned}} / {{courseTotal}}</text><text>已学习课程词句</text></view>
-            <view><text>{{stats.mastered}}</text><text>已掌握</text></view>
-            <view><text>{{stats.review}}</text><text>待复习</text></view>
-            <view><text>{{stats.levels}}</text><text>完成关卡</text></view>
-            <view><text>{{stats.accuracy}}</text><text>答题正确率</text></view>
-          </view>
-          <view class="subheading">近 7 天学习记录</view>
+      <view class="settings-group">
+        <view class="group-title">学习记录</view>
+        <view class="simple-record">
+          <view><text>{{displayTime}}</text><text>今日学习</text></view>
+          <view><text>{{stats.learned}}</text><text>已学词句</text></view>
+          <view><text>{{stats.mastered}}</text><text>已掌握</text></view>
+        </view>
+        <view class="setting" role="button" bindtap="toggleRecords" hover-class="setting-pressed">
+          <view><text>近 7 天记录</text></view><text>{{recordsOpen ? '收起' : '查看 ›'}}</text>
+        </view>
+        <view wx:if="{{recordsOpen}}" class="record-detail">
           <view class="week" wx:for="{{stats.week}}" wx:key="id">
             <text>{{item.label}}</text><text>{{item.minutes ? item.minutes + ' 分钟' : item.seconds ? '不足 1 分钟' : '0 分钟'}}</text><text>{{item.words}} 词 · {{item.stars}} 星</text>
           </view>
-          <view class="empty-note">最近学习 {{stats.last}} · 已作答 {{stats.attempts}} 次</view>
-        <view class="empty-note">推荐 {{lumiPlan.planet}} · {{lumiPlan.task}}</view>
-          <view class="empty-note">{{lumiPlan.week}}</view>
-          <view wx:if="{{lumiPlan.hard.length}}" class="lumi-vocab"><text>先重听</text><text wx:for="{{lumiPlan.hard}}" wx:key="id">{{item.text}}</text></view>
-          <view wx:if="{{lumiPlan.recent.length}}" class="lumi-vocab"><text>最近练习</text><text wx:for="{{lumiPlan.recent}}" wx:key="id">{{item.text}}</text></view>
+        </view>
       </view>
       <view class="settings-group"><view class="group-title">学习设置</view>
-        <view class="setting"><view><text>学习难度</text><text>年龄仅供参考，按孩子的能力调整</text></view><picker mode="selector" value="{{settings.difficulty - 1}}" range="{{difficulties}}" bindchange="changeDifficulty"><view class="picker-value">{{difficulties[settings.difficulty - 1]}} ›</view></picker></view>
-        <view class="setting"><view><text>每日学习时长</text><text>到时暂停课程与小游戏</text></view><picker mode="selector" value="{{limitIndex}}" range="{{limitLabels}}" bindchange="changeLimit"><view class="picker-value">{{limitLabels[limitIndex]}} ›</view></picker></view>
+        <view class="setting"><view><text>学习难度</text></view><picker mode="selector" value="{{settings.difficulty - 1}}" range="{{difficulties}}" bindchange="changeDifficulty"><view class="picker-value">{{difficulties[settings.difficulty - 1]}} ›</view></picker></view>
+        <view class="setting"><view><text>每日学习时长</text></view><picker mode="selector" value="{{limitIndex}}" range="{{limitLabels}}" bindchange="changeLimit"><view class="picker-value">{{limitLabels[limitIndex]}} ›</view></picker></view>
         <view class="setting"><view><text>英语语速</text></view><picker mode="selector" data-key="rate" value="{{lumiSpeedIndex}}" range="{{lumiSpeeds}}" bindchange="updateLumiSetting"><view class="picker-value">{{lumiSpeeds[lumiSpeedIndex]}} ›</view></picker></view>
         <view class="setting"><view><text>中文辅助</text></view><picker mode="selector" data-key="chinese" value="{{lumiPrefs.chinese}}" range="{{lumiRatio}}" bindchange="updateLumiSetting"><view class="picker-value">{{lumiRatio[lumiPrefs.chinese]}} ›</view></picker></view>
       </view>
-      <view class="settings-group"><view class="group-title">Lumi 智能伙伴</view>
-        <view class="setting"><view><text>AI 功能</text><text>当前仅支持标注的本机模拟</text></view><switch checked="{{lumiPrefs.ai}}" data-key="ai" bindchange="updateLumiSetting" color="#49CFFF" /></view>
+      <view class="settings-group"><view class="group-title">AI 功能设置</view>
+        <view class="setting"><view><text>AI 功能</text><text>仅本机模拟</text></view><switch checked="{{lumiPrefs.ai}}" data-key="ai" bindchange="updateLumiSetting" color="#49CFFF" /></view>
         <view class="setting"><view><text>英语口语训练</text><text>包含离线自练</text></view><switch checked="{{lumiPrefs.practice}}" data-key="practice" bindchange="updateLumiSetting" color="#49CFFF" /></view>
+        <view class="setting" role="button" bindtap="toggleAiDetails" hover-class="setting-pressed">
+          <view><text>模拟使用限制</text></view><text>{{aiDetails ? '收起' : '设置 ›'}}</text>
+        </view>
+        <block wx:if="{{aiDetails}}">
         <view class="setting"><view><text>每日 AI 互动时长</text><text>今日使用 {{lumiStats.seconds}} 秒 · {{lumiStats.turns}} 轮</text></view><picker mode="selector" data-key="minutes" value="{{lumiMinuteIndex}}" range="{{lumiMinutes}}" bindchange="updateLumiSetting"><view class="picker-value">{{lumiMinutes[lumiMinuteIndex]}} ›</view></picker></view>
         <view class="setting"><view><text>互动频率</text><text>互动额度每日恢复</text></view><picker mode="selector" data-key="frequency" value="{{lumiPrefs.frequency==='regular'?1:0}}" range="{{lumiFrequency}}" bindchange="updateLumiSetting"><view class="picker-value">{{lumiFrequency[lumiPrefs.frequency==='regular'?1:0]}} ›</view></picker></view>
-        <view class="empty-note">今日自练 {{lumiStats.practice}} 次 · 情景 {{lumiStats.dialogs}} 次 · 绘本 {{lumiStats.stories}} 次</view>
-        <view class="empty-note">今日模拟 {{lumiStats.mock}} 轮 · 离线回退 {{lumiStats.offline}} 轮 · 在线 {{lumiStats.online}} 轮。自练次数未作为发音测评。</view>
+        </block>
       </view>
       <view class="settings-group"><view class="group-title">隐私与权限</view>
         <view class="setting"><view><text>监护人录音授权</text><text>{{lumiPrefs.voiceConsent ? '本机模拟已同意' : '尚未同意 · 默认关闭'}}</text></view><view role="button" hover-class="setting-pressed" class="small-action" bindtap="consentVoice">{{lumiPrefs.voiceConsent ? '撤回同意' : '阅读并授权'}}</view></view>
         <view class="setting"><view><text>麦克风权限</text><text>{{micPermission}}</text></view><view role="button" hover-class="setting-pressed" class="small-action" bindtap="openMicSettings">系统设置</view></view>
         <view class="parent-data-buttons"><view role="button" hover-class="setting-pressed" class="small-action" bindtap="privacyLumi">隐私与数据说明</view><view role="button" hover-class="setting-pressed" class="small-action erase" bindtap="eraseLearning">删除本机记录</view></view>
       </view>
-      <view class="settings-group"><view class="group-title">体验设置</view>
-        <view class="setting"><view><text>背景音乐</text><text>播放英语时自动降低音量</text></view><switch checked="{{settings.music}}" data-key="music" color="#49CFFF" bindchange="changeSwitch" /></view>
-        <view class="setting"><view><text>英语语音</text><text>Lumi 引导与动物单词发音</text></view><switch checked="{{settings.voice}}" data-key="voice" color="#49CFFF" bindchange="changeSwitch" /></view>
-        <view class="volume-setting"><text>声音音量 {{settings.volume * 100}}%</text><slider data-key="volume" value="{{settings.volume * 100}}" min="0" max="100" step="5" activeColor="#78cdef" block-size="20" bindchange="changeVolume" /></view>
+      <view class="settings-group"><view class="group-title">音乐与画质</view>
+        <view class="setting"><view><text>背景音乐</text></view><switch checked="{{settings.music}}" data-key="music" color="#49CFFF" bindchange="changeSwitch" /></view>
+        <view class="setting"><view><text>英语语音</text></view><switch checked="{{settings.voice}}" data-key="voice" color="#49CFFF" bindchange="changeSwitch" /></view>
+        <view class="volume-setting"><text>总音量（含音效） {{settings.volume * 100}}%</text><slider data-key="volume" value="{{settings.volume * 100}}" min="0" max="100" step="5" activeColor="#78cdef" block-size="20" bindchange="changeVolume" /></view>
+        <view class="setting" role="button" bindtap="togglePlayback" hover-class="setting-pressed">
+          <view><text>更多声音与动态设置</text></view><text>{{playbackOpen ? '收起' : '设置 ›'}}</text>
+        </view>
+        <block wx:if="{{playbackOpen}}">
         <view class="volume-setting"><text>英语语音音量 {{settings.voiceVolume * 100}}%</text><slider data-key="voiceVolume" value="{{settings.voiceVolume * 100}}" min="0" max="100" step="5" activeColor="#78cdef" block-size="20" bindchange="changeVolume" /></view>
         <view class="setting"><view><text>声音播放</text><text>同时控制音乐、语音与音效</text></view><view role="button" hover-class="setting-pressed" class="small-action" bindtap="pauseAudio">{{pausedAudio ? '继续' : '暂停'}}</view></view>
         <view class="setting"><view><text>减少动态效果</text><text>缩短飞行，减少镜头和粒子运动</text></view><switch checked="{{settings.reduced}}" data-key="reduced" color="#49CFFF" bindchange="changeSwitch" /></view>
         <view class="setting"><view><text>陀螺仪视差</text><text>轻轻倾斜手机，改变首页视角</text></view><switch checked="{{settings.motion}}" data-key="motion" color="#49CFFF" bindchange="changeSwitch" /></view>
-        <view class="setting"><view><text>3D 画质</text><text>调整分辨率、星粒子和帧率</text></view><picker mode="selector" value="{{qualityIndex}}" range="{{qualities}}" bindchange="changeQuality"><view class="picker-value">{{qualities[qualityIndex]}} ›</view></picker></view>
+        </block>
+        <view class="setting"><view><text>3D 画质</text></view><picker mode="selector" value="{{qualityIndex}}" range="{{qualities}}" bindchange="changeQuality"><view class="picker-value">{{qualities[qualityIndex]}} ›</view></picker></view>
       </view>
     </block>
     </view>

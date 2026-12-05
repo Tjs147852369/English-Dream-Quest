@@ -45,3 +45,6 @@
 .room-subtitle,.empty-collection{font-size:13px;color:#e2e8ff;margin:8px 0 5px}
 .mission{justify-content:space-between}
 .pending{opacity:.32}.awarded{filter:drop-shadow(0 0 7px #ffd8916a)}
+.room-actions{left:auto;right:20px;width:78px;padding:3px;background:#1c2944ac;border-color:#d1d5ff32;box-shadow:none}
+.room-tool{min-height:44px}
+.room-tool image{width:20px;height:20px}

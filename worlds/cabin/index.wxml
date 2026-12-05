@@ -3,7 +3,7 @@
   <image class="room-wash" src="/worlds/cabin/assets/room.jpg" mode="aspectFill" aria-hidden="true" />
   <view class="room-shade" aria-hidden="true"></view>
   <view class="room-nav">
-    <close-button back="{{true}}" label="返回" bind:close="back" /><view><image src="/assets/star.svg" mode="aspectFit" />{{stars}}</view>
+    <close-button back="{{true}}" label="返回" bind:close="back" />
   </view>
   <view class="room-title" bindlongpress="togglePerformance"><text>DREAM CABIN</text><view>梦境小屋</view></view>
 
@@ -38,6 +38,7 @@
             <button data-side="left" class="{{layout==='left'?'on':''}}" bindtap="place">左侧</button>
             <button data-side="right" class="{{layout==='right'?'on':''}}" bindtap="place">右侧</button>
           </view>
+          <view wx:if="{{sheet === 'wardrobe' && !store.length}}" class="empty-collection">Lumi 正穿着自己的星光外壳。</view>
           <view wx:for="{{store}}" wx:key="id" class="room-row">
             <view class="room-dot" style="background:{{item.tone}}"></view>
             <view><text>{{item.name}}</text><text>{{item.active ? '使用中' : item.owned ? '已拥有' : item.cost + ' 颗星星'}}</text></view>

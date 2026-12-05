@@ -22,7 +22,7 @@ function fixture(width, height, safeBottom) {
 test('home keeps the native canvas clear of all primary controls on compact and tall screens', () => {
   for (const [w,h,safe] of [[320,568,0],[402,874,34]]) {
     const page = fixture(w,h,safe)
-    assert.equal(page.data.sceneTop,Math.round(page.data.dialogueTop+72))
+    assert.equal(page.data.sceneTop,Math.round(page.data.dialogueTop+56))
     assert(page.data.sceneBottom > safe+154+44)
     assert(page.scene.active)
     assert.deepEqual(page.scene.stage.clip,{top:page.data.sceneTop,bottom:page.data.sceneBottom})

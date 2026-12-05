@@ -35,3 +35,15 @@
 .track view{height:100%;background:#9be3ff}
 .review{display:flex;justify-content:space-between;font-size:13px;padding:12px 2px;color:#d7e9fc}
 .play-dock{flex:none;padding:7px 14px calc(var(--safe) + 8px)}
+.play-screen{background:radial-gradient(ellipse at 83% 19%,#3b426d 0%,transparent 43%),linear-gradient(168deg,#203251,#111e36 77%)}
+.play-content{padding-top:12px}
+.play-header view view{font-weight:660}
+.play-grid{gap:12px}
+.play-tile{border:1px solid #dce8ff27;min-height:150px;gap:10px;box-shadow:inset 0 1px #fff2,0 6px 16px #0e192c43}
+.play-tile image{width:91px;height:84px}
+.play-tile.voice{grid-column:1 / -1;flex-direction:row;gap:17px;min-height:130px;justify-content:flex-start;padding-left:12%}
+.play-tile.voice image{width:103px;height:94px}
+.tile-copy{display:flex;flex-direction:column;align-items:center;gap:3px}
+.voice .tile-copy{align-items:flex-start}
+.tile-copy text:first-child{font-size:16px;font-weight:640}
+.tile-copy text:last-child{font-size:10px;font-weight:500;color:#dbe5fb}

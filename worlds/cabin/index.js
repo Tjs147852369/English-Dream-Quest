@@ -7,6 +7,7 @@ const {roomLayout}=require('./layout')
 const ambience='/worlds/cabin/assets/ambience.mp3'
 const base=environmentPage('cabin')
 const store=[...progress.items,...roomItems]
+const wardrobeItems=['cape','antenna','shell']
 const actions={
   window:{name:'看星星',action:'Survey',message:'Lumi 正在数窗外的星星。'},
   bed:{name:'充电床',action:'Charge',message:'晚安，Lumi 在充电。'},
@@ -20,7 +21,7 @@ Page({
   data:{top:33,bottom:12,drawing:false,reduced:false,stars:0,sheet:'',tab:'prizes',message:'',
     lampOn:true,layout:'left',store:[],growth:{planets:[],missions:[]},collection:[],collectionTitle:'',
     roomFrame:{w:330,h:338,y:180},spots:[],roomIconRoot:'/worlds/cabin/assets/',
-    tools:[{id:'wardrobe',label:'换装'},{id:'furniture',label:'家具'},{id:'book',label:'图鉴'},{id:'wall',label:'成就'}],
+    tools:[{id:'wardrobe',label:'换装'}],
     sheetTitles:{wardrobe:'Lumi 换装',furniture:'小屋家具',book:'星球图鉴',wall:'探索成就'}
   },
 
@@ -55,8 +56,9 @@ Page({
   refreshEnvironment(sheet=this.data.sheet){
     base.refreshEnvironment.call(this)
     const {owned,equipped}=this.state
-    const group=sheet==='furniture'?[...roomItems,progress.items.find(item=>item.id==='cabin')]:progress.items.filter(item=>item.id!=='cabin')
-    this.setData({growth:growth(this.state),lampOn:this.state.room?.lampOn!==false,layout:this.state.room?.layout || 'left',
+    const group=sheet==='furniture'?[...roomItems,progress.items.find(item=>item.id==='cabin')]
+      : progress.items.filter(item=>wardrobeItems.includes(item.id) && owned[item.id])
+    this.setData({growth:sheet==='wall'||sheet==='book'?growth(this.state):this.data.growth,lampOn:this.state.room?.lampOn!==false,layout:this.state.room?.layout || 'left',
       store:group.map(item=>({...item,owned:!!owned[item.id],active:equipped[item.slot]===item.id}))})
     this.updateRoom()
   },
@@ -90,11 +92,12 @@ Page({
     this.setData({sheet,tab:sheet==='book'?'catalog':'prizes',collection:[],collectionTitle:''})
     this.refreshEnvironment(sheet)
     audio.music(ambience)
+    this.scene?.pause()
   },
 
   bookBack() { this.setData({tab:this.data.sheet==='book'?'catalog':'prizes',collectionTitle:'',collection:[]}) },
 
-  closeSheet(){this.setData({sheet:'',collection:[],collectionTitle:''})},
+  closeSheet(){this.setData({sheet:'',collection:[],collectionTitle:''});this.scene?.resume()},
 
   back(){
     if(this.data.sheet){this.closeSheet();return}

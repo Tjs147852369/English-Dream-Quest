@@ -20,6 +20,9 @@ Page({
   finish(){if(this.data.privacy)this.setPanel('parents');else leave(wx)},
   setPanel(panel){this.setData({privacy:panel==='privacy'})},
   armSleep(){},
+  toggleRecords(){this.setData({recordsOpen:!this.data.recordsOpen})},
+  toggleAiDetails(){this.setData({aiDetails:!this.data.aiDetails})},
+  togglePlayback(){this.setData({playbackOpen:!this.data.playbackOpen})},
   refresh(){
     const settings=this.state.settings, stats=progress.summary(this.state)
     const displayTime=stats.minutes ? stats.minutes+' 分钟' : stats.seconds ? '不足 1 分钟' : '0 分钟'

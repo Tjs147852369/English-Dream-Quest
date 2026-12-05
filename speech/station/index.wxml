@@ -1,16 +1,16 @@
 <view class="station {{reduced ? 'still' : ''}}" style="--top:{{top}}px;--bottom:{{bottom}}px">
   <view class="station-nav">
     <close-button back="{{true}}" label="返回" bind:close="{{screen === 'hub' ? 'quit' : 'hub'}}" />
-    <text>{{topicName}}</text>
+    <text>{{lite ? '口语跟读' : topicName}}</text>
   </view>
   <view class="station-hero {{voice.phase === 'Thinking' ? 'thinking' : ''}}">
     <view class="star-orbit"></view>
     <image wx:if="{{!guide}}" class="guide-art" src="/assets/lumi-preview.png" mode="aspectFit" />
     <canvas id="training-lumi" type="webgl" class="station-guide" />
     <view class="hero-copy">
-      <text class="station-kicker">LUMI SPEAKING STUDIO</text>
-      <view>Lumi 英语训练舱</view>
-      <text>{{voice.busy ? voice.label : '和星光探险机器人一起开口练习'}}</text>
+      <text wx:if="{{!lite}}" class="station-kicker">LUMI SPEAKING STUDIO</text>
+      <view>{{lite ? '和 Lumi 一起读' : 'Lumi 英语训练舱'}}</view>
+      <text>{{voice.busy ? voice.label : lite ? '离线跟读' : '和星光探险机器人一起开口练习'}}</text>
     </view>
   </view>
   <scroll-view scroll-y enhanced class="station-body" show-scrollbar="{{false}}">
@@ -19,7 +19,7 @@
       <button bindtap="quit">返回探险</button>
     </view>
     <block wx:elif="{{screen === 'hub'}}">
-      <view class="station-recommend"><text>今天试一试</text><text>{{plan.task}}</text></view>
+      <view wx:if="{{!lite}}" class="station-recommend"><text>今天试一试</text><text>{{plan.task}}</text></view>
       <button wx:for="{{modes}}" wx:key="id" class="training-row" data-id="{{item.id}}" bindtap="chooseMode" hover-class="station-pressed">
         <image src="{{item.id === 'word' || item.id === 'sentence' ? '/assets/lumi/mic.svg' : '/assets/play.svg'}}" mode="aspectFit" />
         <view><text>{{item.name}}</text><text>{{item.caption}}</text></view><text>›</text>
@@ -71,7 +71,7 @@
         <text wx:if="{{voice.zh}}" class="practice-note">{{voice.zh}}</text>
         <text wx:if="{{voice.sampleText}}" class="practice-note">样例文字 · {{voice.sampleText}}</text>
         <text wx:if="{{voice.transcript}}" class="practice-note">识别文字 · {{voice.transcript}}</text>
-        <text wx:if="{{voice.assessment}}" class="practice-note">{{voice.assessment}}</text>
+        <text wx:if="{{!lite && voice.assessment}}" class="practice-note">{{voice.assessment}}</text>
         <text wx:if="{{voice.message}}" class="practice-note">{{voice.message}}</text>
         <view class="control-strip">
           <button wx:if="{{prefs.ai && !ended}}" bindtap="mic" disabled="{{voice.busy && !voice.recording}}">{{voice.recording ? '停止并继续' : voice.retry ? '重试录音' : '按键跟读'}}</button>

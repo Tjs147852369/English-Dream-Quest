@@ -10,7 +10,7 @@
   <view class="shade" aria-hidden="true"></view>
 
   <view class="utility">
-    <view class="star-count" role="button" aria-label="学习星星 {{stars}} 颗" bindtap="openPanel" data-panel="stars" hover-class="pressed">
+    <view class="star-count" aria-label="学习星星 {{stars}} 颗">
       <image class="icon" src="/assets/star.svg" mode="aspectFit" /> <text>{{stars}}</text>
     </view>
     <view class="utility-icon" role="button" aria-label="家长中心" bindtap="openPanel" data-panel="parents" hover-class="pressed">
@@ -29,7 +29,7 @@
       <view class="portrait"><image class="icon" src="/assets/sound.svg" mode="aspectFit" /></view>
       <view class="dialogue-copy">
         <text class="dialogue-en">{{phrase.en}}</text>
-        <text class="dialogue-zh">{{phrase.zh}}</text>
+        <text wx:if="{{phrase.audio !== '/assets/hello.wav'}}" class="dialogue-zh">{{phrase.zh}}</text>
       </view>
     </view>
     <button class="lumi-touch" bindtap="interact" aria-label="和 Lumi 互动" hover-class="none"></button>
@@ -84,12 +84,12 @@
     <view wx:if="{{!target}}" class="map-caption">{{mapReady ? '拖动星空，选择一颗星球' : (sceneFailed || mapFailed) ? '简化地图 · 轻触星球开始探索' : '正在打开宇宙地图'}}</view>
     <view wx:else class="planet-sheet">
       <view class="planet-title"><view><text>{{target.english}}</text><view>{{target.name}}</view></view><close-button label="返回宇宙全景" bind:close="resetFocus" /></view>
-      <view class="planet-description"><text>{{target.topic}}</text><text>{{target.unlocked ? '已学习 ' + target.learned + ' / ' + (target.count || 15) : '未开放'}}</text></view>
-      <button wx:if="{{target.unlocked}}" class="panel-button visit" bindtap="enterPlanet">进入{{target.name}} <text>›</text></button>
+
+      <button class="panel-button visit" bindtap="enterPlanet">开始学习 <text>›</text></button>
     </view>
     <view class="orbital-nav" aria-label="快速选择星球">
-      <button wx:for="{{worlds}}" wx:key="id" class="planet-chip {{target.id === item.id ? 'chosen' : ''}} {{item.unlocked ? 'available' : 'locked'}}" style="--hue:{{item.hue}}"
-        data-id="{{item.id}}" bindtap="selectWorld" aria-label="{{item.name}}{{item.unlocked ? '，已开放' : '，未开放'}}"><view class="thumb-wrap"><image class="planet-thumb" src="/assets/planets/{{item.id}}.png" mode="aspectFit" /><view wx:if="{{!item.unlocked}}" class="orbit-lock" aria-hidden="true"></view></view><text>{{item.name}}</text></button>
+      <button wx:for="{{worlds}}" wx:key="id" class="planet-chip {{target.id === item.id ? 'chosen' : ''}}" style="--hue:{{item.hue}}"
+        data-id="{{item.id}}" bindtap="selectWorld" aria-label="{{item.name}}"><view class="thumb-wrap"><image class="planet-thumb" src="/assets/planets/{{item.id}}.png" mode="aspectFit" /></view><text>{{item.name}}</text></button>
     </view>
   </view>
 

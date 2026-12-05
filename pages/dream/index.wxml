@@ -73,11 +73,12 @@
   <view wx:if="{{panel === 'explore'}}" class="universe">
     <view class="map-title" bindlongpress="togglePerformance"><text>Dream Universe</text><view>星空探险</view></view>
     <view wx:if="{{mapReady}}" class="map-touch" bindtouchstart="mapStart" catchtouchmove="mapMove" bindtouchend="mapEnd" bindtouchcancel="mapCancel" aria-label="拖动宇宙地图或点击星球"></view>
-    <view wx:else class="fallback-map" aria-label="简化宇宙地图">
+    <view wx:elif="{{sceneFailed || mapFailed}}" class="fallback-map" aria-label="简化宇宙地图">
       <button wx:for="{{worlds}}" wx:key="id" class="fallback-planet fallback-{{item.id}}" style="--hue:{{item.hue}}" data-id="{{item.id}}" bindtap="selectWorld">
         <image class="planet-thumb" src="/assets/planets/{{item.id}}.png" mode="aspectFit" /><text>{{item.name}}</text>
       </button>
     </view>
+    <view wx:else class="map-loading" aria-label="正在打开宇宙地图"><image src="/assets/star.svg" mode="aspectFit" /></view>
     <view wx:if="{{mapReady && !target}}" class="map-reset" role="button" aria-label="恢复地图视角" bindtap="resetMapView" hover-class="pressed">
       <image src="/assets/recenter.svg" mode="aspectFit" />
     </view>
@@ -97,31 +98,6 @@
     <view class="flight-status"><text>{{flight === 'launch' ? 'LET’S GO!' : 'PLANET ARRIVAL'}}</text>
       <view>{{flight === 'launch' ? 'Lumi 正在启航' : '正在靠近' + target.name}}</view></view>
     <button class="skip-flight" bindtap="finishFlight">跳过 ›</button>
-  </view>
-
-  <view class="panel-wrap" wx:if="{{panel && panel !== 'explore'}}">
-    <view class="panel" aria-label="{{panelTitle}}">
-      <view class="panel-header">
-        <view><text class="panel-kicker">{{panelEnglish}}</text><view class="panel-title">{{panelTitle}}</view></view>
-        <close-button bind:close="goHome" />
-      </view>
-      <scroll-view scroll-y class="panel-content" enhanced show-scrollbar="{{false}}">
-        <block wx:if="{{panel === 'cabin' || panel === 'stars'}}">
-          <view class="score {{cabinDecor ? 'decorated' : ''}}"><image src="/assets/star.svg" mode="aspectFit" />{{stars}} 颗星星</view>
-          <view wx:if="{{panel === 'stars'}}" class="empty-note">听 Lumi 的英语短句、答对题目或完成关卡，就能收集星星。</view>
-          <button wx:if="{{panel === 'stars'}}" class="panel-button" data-panel="play" bindtap="openPanel">前往英语乐园</button>
-          <button wx:if="{{panel === 'stars'}}" class="panel-button secondary" data-panel="cabin" bindtap="openPanel">前往小屋兑换</button>
-          <block wx:if="{{panel === 'cabin'}}">
-            <view class="subheading">{{cabinDecor ? '小屋星灯已点亮' : '用学习星星装扮 Lumi 和小屋'}}</view>
-            <view wx:for="{{shop}}" wx:key="id" class="shop-line">
-              <view class="swatch" style="background:{{item.tone}}"></view>
-              <view class="row-copy"><text>{{item.name}}</text><text>{{item.active ? '已装备' : item.owned ? '已兑换' : item.cost + ' 颗星星'}}</text></view>
-              <button class="small-action" data-id="{{item.id}}" bindtap="trade">{{item.active ? '卸下' : item.owned ? '装备' : '兑换'}}</button>
-            </view>
-          </block>
-        </block>
-      </scroll-view>
-    </view>
   </view>
 
   <view wx:if="{{!flight}}" class="dock"><dream-nav active="{{activeTab}}" bind:pick="openPanel" /></view>

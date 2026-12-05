@@ -27,16 +27,12 @@
       <text class="practice-note">离线自练可直接使用。录音与模拟互动由监护人设置。</text>
     </block>
     <block wx:elif="{{lesson}}">
-      <view class="lesson-step"><text>{{mode === 'word' ? '单词跟读' : mode === 'sentence' ? '句子跟读' : mode === 'dialogue' ? scenario.name : '月球种子'}}</text><text>{{indexLabel}}</text></view>
+      <view class="lesson-step"><text>{{mode === 'word' ? '单词跟读' : mode === 'sentence' ? '句子跟读' : scenario.name}}</text><text>{{indexLabel}}</text></view>
       <scroll-view wx:if="{{mode==='dialogue'}}" class="scene-pickers" scroll-x>
         <button wx:for="{{scenarios}}" wx:key="id" class="{{scenario.id===item.id ? 'on' : ''}}" data-id="{{item.id}}" bindtap="pickScenario">{{item.name}}</button>
       </scroll-view>
       <text wx:if="{{mode==='dialogue'}}" class="practice-note">{{scenario.goal}} · {{turn.total}} 轮</text>
       <view class="practice-sheet">
-        <button wx:if="{{lesson.art}}" class="story-frame" bindtap="discover" aria-label="{{lesson.detail}}">
-          <image src="{{lesson.art}}" mode="aspectFill" />
-          <view class="story-finder">{{storyFound ? '已找到' : lesson.detail}}</view>
-        </button>
         <text class="english-line">{{lesson.en}}</text>
         <text wx:if="{{chinese}}" class="chinese-line">{{lesson.zh}}</text>
         <view class="play-strip">
@@ -52,10 +48,6 @@
       <view class="reply-options" wx:if="{{mode === 'dialogue' && !ended}}">
         <button wx:for="{{dialogChoices}}" wx:key="id" data-id="{{item.id}}" bindtap="chooseReply" hover-class="station-pressed">{{item.label}}</button>
         <button wx:if="{{dialogReady}}" class="next-button" bindtap="nextTurn">{{turn.index+1===turn.total ? '完成对话' : '下一轮'}} ›</button>
-      </view>
-      <view class="reply-options" wx:if="{{mode === 'story' && storyQuestion && !ended}}">
-        <text>故事最后开出了什么？</text>
-        <button wx:for="{{storyChoices}}" wx:key="id" data-id="{{item.id}}" bindtap="chooseStory">{{item.name}}</button>
       </view>
 
       <view class="voice-card voice-{{voice.phase}}" aria-live="polite">
@@ -84,7 +76,6 @@
       <text wx:if="{{feedback}}" class="station-feedback" aria-live="polite">{{feedback}}</text>
       <view wx:if="{{mode !== 'dialogue'}}" class="lesson-pagination">
         <button data-delta="-1" bindtap="shift" disabled="{{pos===0}}" aria-label="上一条">‹</button>
-        <button wx:if="{{mode==='story' && pos+1===total && !ended}}" bindtap="question">回答问题</button>
         <button data-delta="1" bindtap="shift" disabled="{{pos+1>=total}}" aria-label="下一条">›</button>
       </view>
     </block>

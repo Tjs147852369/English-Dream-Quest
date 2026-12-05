@@ -42,7 +42,7 @@ Page({
     this.setData({ reduced: settings.reduced, voice: settings.voice && settings.volume > 0 && settings.voiceVolume > 0, pausedAudio: false })
     this.refresh()
     if (this.guide) {
-      this.guide.configure(settings, this.state.equipped)
+      this.guide.configure(settings)
       this.guide.resume()
     }
     this.lastTick = Date.now()
@@ -67,7 +67,7 @@ Page({
       if (!this.visible || !item || !item.node) return
       try {
         this.guide = createScene(item.node, { companion: true })
-        this.guide.configure(this.state.settings, this.state.equipped)
+        this.guide.configure(this.state.settings)
         this.guide.resize(item.width, item.height, wx.getWindowInfo?.()?.pixelRatio || 1.5, { origin: item.height * .64, span: item.height * .85 })
         this.guide.resume()
         if (this.guideAction) this.guide.play(this.guideAction)
@@ -145,10 +145,10 @@ Page({
   say(path, options = {}) {
     audio.music('/learning/assets/forest/forest.mp3')
     return audio.speak(path, {
-      play: seconds => { if (!options.keepPose && this.guide) this.guide.play('Speaking', Math.max(1.15, seconds || 2)) },
+      play: seconds => { options.play?.(); if (!options.keepPose && this.guide) this.guide.play('Speaking', Math.max(1.15, seconds || 2)) },
       rate: this.speech?.rate,
       end: options.end,
-      error: () => wx.showToast({ title: '语音稍后可重试', icon: 'none' })
+      error: () => { options.error?.(); wx.showToast({ title: '语音稍后可重试', icon: 'none' }) }
     })
   },
 
@@ -279,17 +279,21 @@ Page({
     const word = this.targets[step], mode = this.data.mode.id
     const matchingPrompt=this.data.short && this.targets.length>1 && step===this.targets.length-1
     const tiles = mode === 'spell' ? letterTiles(word, this.data.runningLevel) : []
-    this.setData({ step, matchingPrompt, gameWord: word, phase: 'question', feedback: '', retryId: '', help: false,
+    this.setData({ step, matchingPrompt, gameWord: word, phase: 'question', feedback: '', retryId: '', help: false,promptActive:false,
       options: mode === 'spell' ? [] : choices(word, this.data.runningLevel),
       tray: tiles, slots: mode === 'spell' ? Array.from({ length: word.en.length }, (_, position) => ({ position, letter: '' })) : [] })
-    if (prompt && !matchingPrompt) this.prompt()
+    audio.stopVoice()
+    if (prompt) this.prompt()
   },
 
   prompt() {
-    if (this.data.limit || !this.data.gameWord) return
+    if (this.data.limit || this.data.pausedAudio || this.data.phase==='complete' || !this.data.gameWord) return
     const word = this.data.gameWord, mode = this.data.mode.id
     this.react('Listening')
-    this.say(mode === 'rescue' ? word.rescueAudio : word.wordAudio)
+    const clear=()=>this.setData({promptActive:false})
+    clear()
+    this.say(mode === 'rescue' ? word.rescueAudio : word.wordAudio,
+      {play:()=>this.setData({promptActive:true}),end:clear,error:clear})
   },
 
   showHint() { this.setData({ help: !this.data.help }) },
@@ -303,6 +307,7 @@ Page({
 
   grade(word, correct, choice, matching = false) {
     const mode = this.data.mode.id
+    this.setData({promptActive:false})
     const practice = this.data.matchingPrompt ? 'match' : mode
     const reward = progress.attempt(this.state, word.id, practice, correct, Date.now(), {stars:this.data.short?0:1})
     this.session.attempts += 1
@@ -312,8 +317,8 @@ Page({
       const success = mode === 'rescue' ? '动物救援成功！' : mode === 'spell' ? '字母零件已装好！' : '太棒了！你找对了。'
       this.setData({ retryId: '', phase: matching ? 'question' : 'correct', reward: this.session.reward,
         feedback: success + (reward ? '获得 1 颗星星。' : '') })
-      this.react(this.state.equipped.dance ? 'Dance' : 'Celebrate')
-      this.animateAnimal()
+      this.react('Celebrate')
+      if(!this.data.short)this.animateAnimal()
       audio.sound(reward ? 'star' : 'correct')
       this.say('/assets/great.wav', { keepPose: true })
     } else {
@@ -375,13 +380,14 @@ Page({
     if (this.data.phase === 'complete' || this.data.limit) return
     this.tick()
     if (this.data.limit) return
+    audio.stopVoice()
     const session = this.session
     const level = this.sessionReview ? 'review' : this.data.runningLevel
     const reward = this.data.short ? finishShort(this.state,'animals',session.correct,session.attempts)
       : progress.complete(this.state, this.data.mode.id, level, session.correct, session.attempts)
     this.setData({ phase: 'complete', reward: session.reward + reward,
       scoreText: session.correct + ' / ' + session.attempts, cleared: session.correct })
-    this.react(this.state.equipped.dance ? 'Dance' : 'Celebrate')
+    this.react('Celebrate')
     if (reward) audio.sound('star')
     this.save()
   },

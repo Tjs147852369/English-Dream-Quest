@@ -38,7 +38,7 @@ test('fruit and rainbow media, difficulty gates and activity answers match the r
 
 test('3D forest and new destinations are valid indexed meshes with different scenery', () => {
   const sizes=[]
-  for(const id of ['forest','fruit','rainbow','cabin']) {
+  for(const id of ['forest','fruit','rainbow','life']) {
     const loaded=[]
     const scene=createScenery(id,mesh=>{
       const size=mesh.vertices.length/9
@@ -74,8 +74,8 @@ test('new Lumi poses animate limbs and begin with continuity through the shared 
 })
 
 test('all planetary curricula have real media, coherent prompts and playable activity definitions', () => {
-  const names=['fruit','rainbow','numbers','letters','stories','life']
-  const counts=[12,15,20,32,8,27]
+  const names=['fruit','rainbow','numbers','letters','life']
+  const counts=[12,15,20,32,27]
   const manifest=require('../app.json')
   const available=manifest.subpackages.map(pkg=>pkg.root)
   const worlds=require('../lib/worlds').worlds
@@ -118,27 +118,6 @@ test('phoneme recordings and letter names are independent, with age-adjustable s
   }
 })
 
-test('room badges and daily tasks depend on learning and completions', () => {
-  const { growth, roomItems }=require('../lib/growth')
-  const progress=require('../lib/progress')
-  const state={words:{},levels:{},rewards:{},days:{},owned:{},equipped:{},settings:{difficulty:1}}
-  progress.day(state).seconds=600
-  assert.equal(growth(state).badges,0)
-  assert.equal(growth(state).missions[0].current,0)
-  for(const id of ['apple','banana','orange'])progress.learn(state,'fruit:'+id)
-  progress.complete(state,'fruit/pick',1,3,3)
-  const result=growth(state)
-  assert.equal(result.badges,1)
-  assert.equal(result.planets.find(topic=>topic.id==='fruit').book.length,3)
-  assert.deepEqual(result.missions.map(task=>task.current),[3,1])
-  const planet=roomItems.find(item=>item.slot==='model')
-  assert.equal(progress.buy(state,planet),false)
-  progress.award(state,'test-credit',4)
-  assert(progress.buy(state,planet))
-  assert.equal(state.equipped.model,'planetModel')
-  assert(!progress.buy(state,planet))
-})
-
 test('all runtime packages stay below two megabytes of source and media', () => {
   const manifest=require('../app.json')
   const size=filename=>{
@@ -147,7 +126,7 @@ test('all runtime packages stay below two megabytes of source and media', () => 
   }
   const all=manifest.subpackages.map(pkg=>size(path.join(root,pkg.root)))
   const main=['app.js','app.json','app.wxss','sitemap.json','assets','lib','pages'].reduce((sum,file)=>sum+size(path.join(root,file)),0)
-  assert.equal(all.length,9)
+  assert.equal(all.length,7)
   assert(manifest.subpackages.some(pkg=>pkg.root==='speech'))
   assert([main,...all].every(value=>value<2_000_000))
 })

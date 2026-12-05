@@ -2,7 +2,7 @@
   <view class="course-nav">
     <close-button back="{{true}}" label="返回" bind:close="back" />
     <view class="course-stars"><image src="/assets/star.svg" mode="aspectFit" />{{stars}}</view>
-    <button class="course-audio" bindtap="toggleAudio">{{pausedAudio ? '继续声音' : '暂停声音'}}</button>
+    <view class="sound-switch {{pausedAudio ? 'audio-paused' : ''}}" role="button" aria-label="{{pausedAudio ? '继续声音' : '暂停声音'}}" bindtap="toggleAudio"><image src="/assets/sound.svg" mode="aspectFit" /></view>
   </view>
   <view class="course-title"><text>{{course.english}}</text><view>{{view === 'hub' ? course.name : view === 'lesson' ? (short ? '认识单词' : chapter) : mode.label}}</view></view>
   <view class="place-art {{view !== 'hub' ? 'off' : ''}}" bindtouchmove="sceneryTouch" bindtouchend="sceneryReset" bindtouchcancel="sceneryReset">
@@ -42,7 +42,7 @@
         <view wx:elif="{{lesson.shape}}" class="glyph shape-{{lesson.shape}}"></view>
         <view wx:elif="{{lesson.amount}}" class="amount-glyph">{{lesson.amount}}</view>
         <view wx:else class="amount-glyph letter-glyph">{{lesson.glyph || lesson.en}}</view>
-        <view class="read-chip"><image src="/assets/sound.svg" mode="aspectFit" />听一听</view>
+        <view class="read-chip"><image src="/assets/sound.svg" mode="aspectFit" />{{promptActive && !pausedAudio ? '播放中' : '听一听'}}</view>
       </button>
       <view class="study-word"><text>{{lesson.en}}</text><text wx:if="{{short ? showChinese : (!lesson.story || showChinese)}}">{{lesson.zh}}</text></view>
       <button wx:if="{{lesson.story && !short}}" class="minor" bindtap="discover">{{found ? '已发现 · ' + lesson.object : '发现画面里的' + lesson.object}}</button>
@@ -73,10 +73,10 @@
       </view>
       <block wx:else>
         <view class="instruction">{{question.prompt}}</view>
-        <button wx:if="{{question.voice}}" class="course-prompt" bindtap="playPrompt">
-          <image src="/assets/sound.svg" mode="aspectFit" />听提示
-        </button>
-        <button wx:if="{{question.listen}}" class="minor" bindtap="toggleHint">{{hint ? '隐藏文字' : '文字提示'}}</button>
+        <view wx:if="{{question.voice}}" class="quiz-actions">
+          <view class="quiz-play {{promptActive && !pausedAudio ? 'quiz-playing' : ''}}" role="button" aria-label="{{promptActive && !pausedAudio ? '正在播放，点按重听' : '播放题目语音'}}" bindtap="playPrompt" hover-class="pressed"><image src="/assets/sound.svg" mode="aspectFit" />{{promptActive && !pausedAudio ? '播放中' : '听一听'}}</view>
+          <view wx:if="{{question.listen}}" class="quiz-hint" role="button" aria-label="文字提示" bindtap="toggleHint">{{hint ? '隐藏文字' : '文字提示'}}</view>
+        </view>
         <view wx:if="{{mode.style === 'paint'}}" class="paint-cloud" style="--paint:{{colored || '#b8c9e5'}}"></view>
         <view wx:if="{{question.pattern}}" class="pattern">
           <view wx:for="{{question.pattern}}" wx:key="index" style="background:{{item}}"></view><text>?</text>
@@ -95,20 +95,20 @@
         </view>
         <view wx:if="{{hint || (question.listen && (!hasVoice || pausedAudio)) || (!question.listen && mode.style !== 'count' && mode.style !== 'shape' && !question.pattern && !question.showWord && !question.scripted)}}" class="word-clue">{{question.hint || question.word.en}}</view>
         <view wx:if="{{question.correct.length > 1}}" class="ingredient-line">已选 {{selection.length}} / {{question.correct.length}}</view>
-        <view class="pick-grid">
-          <button wx:for="{{question.choices}}" wx:key="id" class="pick {{selected[item.id] ? 'picked' : ''}}" data-id="{{item.id}}"
+        <view class="quiz-grid cols-{{question.columns}}">
+          <view wx:for="{{question.choices}}" wx:key="id" role="button" class="pick quiz-option {{selected[item.id] ? (correct ? 'quiz-right' : 'picked') : retryChoice === item.id ? 'quiz-retry' : ''}}" data-id="{{item.id}}"
             bindtap="pick" aria-label="{{item.zh || item.en}}" hover-class="pressed">
             <image wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFit" />
             <view wx:elif="{{item.color}}" class="choice-color" style="background:{{item.color}}"></view>
             <view wx:elif="{{item.shape}}" class="glyph shape-{{item.shape}}"></view>
-            <text>{{question.englishOptions ? item.en : item.zh || item.glyph || item.en}}</text><text wx:if="{{question.englishOptions && difficulty === 1 && item.zh}}" class="trans">{{item.zh}}</text>
-          </button>
+            <text class="{{item.large ? 'large-choice' : ''}}">{{item.label}}</text><text wx:if="{{item.subtitle}}" class="trans">{{item.subtitle}}</text>
+          </view>
         </view>
         <view wx:if="{{mode.ordered && selectionLabels.length}}" class="order-tray">
           <text wx:for="{{selectionLabels}}" wx:key="id">{{item.label}}</text>
         </view>
         <button wx:if="{{mode.style === 'juice' && !correct && selection.length === question.correct.length}}" class="course-action mix" bindtap="mix">调成果汁</button>
-        <view class="feedback" aria-live="polite">{{feedback}}</view>
+        <view class="feedback quiz-feedback {{correct ? 'right' : ''}}" aria-live="polite">{{feedback}}</view>
         <button wx:if="{{correct}}" class="course-action" bindtap="next">{{step+1===total ? '完成学习' : '下一题'}} <text>›</text></button>
       </block>
     </block>

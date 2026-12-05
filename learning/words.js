@@ -20,7 +20,7 @@ const words = records.map(([en, zh, first, second, rescue], index) => {
   const id = en.toLowerCase()
   const dir = '/learning/assets/'
   return { id, en, zh, first, second, rescue, index, image: dir + 'animals/' + id + '.jpg',
-    wordAudio: dir + 'audio/' + id + '-word.mp3',
+    head:dir + 'heads/' + id + '.jpg', wordAudio: dir + 'audio/' + id + '-word.mp3',
     lineAudio: dir + 'audio/' + id + '-line.mp3',
     rescueAudio: dir + 'audio/' + id + '-rescue.mp3' }
 })

@@ -10,7 +10,10 @@
     "backgroundTextStyle": "light"
   },
   "style": "v2",
-  "usingComponents": { "close-button": "/components/close-button/index", "dream-nav": "/components/dream-nav/index" },
+  "usingComponents": {
+    "close-button": "/components/close-button/index",
+    "dream-nav": "/components/dream-nav/index"
+  },
   "sitemapLocation": "sitemap.json",
   "subpackages": [
     {
@@ -45,19 +48,7 @@
       ]
     },
     {
-      "root": "worlds/stories",
-      "pages": [
-        "index"
-      ]
-    },
-    {
       "root": "worlds/life",
-      "pages": [
-        "index"
-      ]
-    },
-    {
-      "root": "worlds/cabin",
       "pages": [
         "index"
       ]

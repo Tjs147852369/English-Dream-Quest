@@ -3,7 +3,7 @@
   <view class="masthead">
     <close-button back="{{true}}" label="{{screen === 'hub' ? '返回宇宙地图' : '返回动物星球'}}" bind:close="back" />
     <view class="balance"><image src="/assets/star.svg" mode="aspectFit" />{{stars}}</view>
-    <button class="audio-switch" bindtap="pauseAudio" aria-label="{{pausedAudio ? '继续所有音频' : '暂停所有音频'}}">{{pausedAudio ? '继续声音' : '暂停声音'}}</button>
+    <view class="sound-switch {{pausedAudio ? 'audio-paused' : ''}}" role="button" aria-label="{{pausedAudio ? '继续声音' : '暂停声音'}}" bindtap="pauseAudio"><image src="/assets/sound.svg" mode="aspectFit" /></view>
   </view>
   <view class="intro">
     <view class="place"><text>Animal Planet</text><view>{{screen === 'game' ? (short ? '练一练' : mode.name) : screen === 'lesson' ? '认识动物' : '动物星球'}}</view></view>
@@ -68,7 +68,7 @@
     <block wx:elif="{{screen === 'game'}}">
       <view class="game-meta"><text wx:if="{{!short}}">{{runningLevel}} 关</text><text>{{phase === 'complete' ? total : mode.id === 'match' ? step : step + 1}} / {{total}}</text></view>
       <view class="progress-track"><view style="width:{{(phase === 'complete' ? total : phase === 'correct' && mode.id !== 'match' ? step+1 : step) / total * 100}}%"></view></view>
-      <view wx:if="{{phase === 'complete'}}" class="summary-card">
+      <view wx:if="{{phase === 'complete'}}" class="summary-card {{short ? 'quiet-result' : ''}}">
         <image src="/assets/star.svg" mode="aspectFit" />
         <view class="summary-title">{{short ? '学习完成！' : mode.id === 'rescue' ? '动物都安全了！' : mode.id === 'spell' ? '飞船修好了！' : '任务完成！'}}</view>
         <text wx:if="{{!short}}">答对 {{cleared}} 题 · 正确 / 作答 {{scoreText}}</text>
@@ -79,14 +79,16 @@
         <view class="rule">{{matchingPrompt ? '给单词配一张图' : mode.rule}}</view>
 
         <block wx:if="{{mode.id === 'listen' || mode.id === 'rescue'}}">
-          <button wx:if="{{!matchingPrompt}}" class="prompt" bindtap="prompt"><image src="/assets/sound.svg" mode="aspectFit" />{{mode.id === 'rescue' ? '听救援指令' : '听单词'}}</button>
-          <button wx:if="{{!matchingPrompt}}" class="hint-toggle" bindtap="showHint">{{help ? '收起文字提示' : '看文字提示'}}</button>
+          <view class="quiz-actions">
+            <view class="quiz-play {{promptActive && !pausedAudio ? 'quiz-playing' : ''}}" role="button" aria-label="{{promptActive && !pausedAudio ? '正在播放，点按重听' : '播放题目语音'}}" bindtap="prompt" hover-class="pressed"><image src="/assets/sound.svg" mode="aspectFit" />{{promptActive && !pausedAudio ? '播放中' : '听一听'}}</view>
+            <view wx:if="{{!matchingPrompt}}" class="quiz-hint" role="button" aria-label="文字提示" bindtap="showHint">{{help ? '隐藏文字' : '文字提示'}}</view>
+          </view>
           <view wx:if="{{matchingPrompt || help || !voice || pausedAudio}}" class="sentence">{{mode.id === 'rescue' ? gameWord.rescue : gameWord.en}}</view>
-          <view class="picture-grid {{options.length === 3 ? 'three' : ''}}">
-            <button wx:for="{{options}}" wx:key="id" class="answer {{phase === 'correct' && gameWord.id === item.id ? 'correct animal-hop' : ''}} {{retryId === item.id ? 'retry' : ''}}"
-              data-id="{{item.id}}" bindtap="chooseAnswer" aria-label="{{item.zh}}">
-              <image src="{{item.image}}" mode="aspectFill" /><text>{{item.zh}}</text>
-            </button>
+          <view class="quiz-grid cols-{{options.length === 3 ? 3 : 2}}">
+            <view wx:for="{{options}}" wx:key="id" role="button" class="quiz-option animal-option {{phase === 'correct' && gameWord.id === item.id ? 'quiz-right' : ''}} {{retryId === item.id ? 'quiz-retry' : ''}}"
+              data-id="{{item.id}}" bindtap="chooseAnswer" aria-label="{{item.zh}}" hover-class="pressed">
+              <image src="{{item.head}}" mode="aspectFit" /><text>{{item.zh}}</text>
+            </view>
           </view>
         </block>
 
@@ -99,7 +101,7 @@
           <view class="match-pictures">
             <button wx:for="{{pictures}}" wx:key="id" class="match-target {{paired[item.id] ? 'paired' : ''}} {{retryId === item.id ? 'retry' : ''}}"
               data-id="{{item.id}}" bindtap="matchPicture" aria-label="{{item.zh}}">
-              <image src="{{item.image}}" mode="aspectFill" /><text>{{item.zh}}</text>
+              <image src="{{item.head}}" mode="aspectFit" /><text>{{item.zh}}</text>
             </button>
           </view>
         </view>
@@ -114,7 +116,7 @@
               bindtap="chooseLetter" bindtouchstart="dragStart" catchtouchmove="dragMove" bindtouchend="dragEnd" bindtouchcancel="clearDrag">{{item.letter}}</button>
           </view>
         </block>
-        <view class="feedback" aria-live="polite">{{feedback}}</view>
+        <view class="feedback quiz-feedback {{phase === 'correct' ? 'right' : ''}}" aria-live="polite">{{feedback}}</view>
         <button wx:if="{{phase === 'correct'}}" class="primary next" bindtap="next">{{step + 1 === total ? (short ? '完成学习' : '完成任务') : (short ? '下一题' : '继续探险')}} <text>›</text></button>
       </block>
     </block>

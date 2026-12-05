@@ -3,7 +3,7 @@ const fs=require('node:fs')
 const path=require('node:path')
 const {deflateSync}=require('node:zlib')
 const [source,output]=process.argv.slice(2)
-const ids=['animals','food','rainbow','numbers','stories','letters','daily']
+const ids=['animals','food','rainbow','numbers','letters','daily']
 
 function batches(id) {
   const file=fs.readFileSync(path.join(source,id+'.glb'))

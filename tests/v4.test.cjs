@@ -221,7 +221,7 @@ test('all four modes have lesson media and the fourteen allowed actions animate 
     assert(p.screen(row[0]).ok,id)
   }
   for(const id of Object.keys(presets))assert(fs.statSync('assets/lumi/cue-'+id+'.mp3').size>1000,id)
-  for(const place of p.contexts)for(let level=1;level<=3;level++)for(const mode of ['word','sentence','story'])assert(items(place,mode,level).length>0)
+  for(const place of p.contexts)for(let level=1;level<=3;level++)for(const mode of ['word','sentence'])assert(items(place,mode,level).length>0)
   assert.equal(scenarios.length,6)
   assert(scenarios.every(scene=>scene.turns.length===2))
   for(const name of p.statuses) {

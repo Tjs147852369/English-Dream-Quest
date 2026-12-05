@@ -3,7 +3,6 @@ const { worlds, phrases } = require('../../lib/worlds')
 const progress = require('../../lib/progress')
 const {mixin,lumiData}=require('../../lib/lumi/home')
 const {playPhrase}=require('../../lib/lumi/phrases')
-const { growth, catalog }=require('../../lib/growth')
 const audio = require('../../lib/audio')
 const {performancePage}=require('../../lib/performance-page')
 
@@ -11,16 +10,8 @@ const tabs = [
   { id: 'home', label: '梦境首页', icon: '/assets/home.svg' },
   { id: 'explore', label: '星空探险', icon: '/assets/explore.svg' },
   { id: 'play', label: '英语乐园', icon: '/assets/play.svg' },
-  { id: 'cabin', label: '我的小屋', icon: '/assets/cabin.svg' }
 ]
-const panels = {
-  explore: ['星空探险', 'Dream Universe'],
-  cabin: ['我的小屋', 'My Cabin'],
-  stars: ['学习星星', 'My Stars'],
-}
 const gestures = ['Greeting', 'Curious', 'Fly', 'Happy', 'Thinking', 'Listening', 'Survey', 'Shy', 'Surprise', 'Approach', 'Clap', 'Stretch', 'Inspect', 'Goodbye']
-const limits = [0, 5, 10, 15, 20, 30, 45, 60]
-const qualityIds = ['low', 'medium', 'high']
 
 function clamp(value, limit = 1) { return Math.max(-limit, Math.min(limit, value)) }
 
@@ -36,10 +27,8 @@ Page({
   ...performancePage(),
   data: {
     ...lumiData,
-    tabs, worlds, phrases, phrase: phrases[0], stars: 0, activeTab: 'home', panel: '', panelTitle: '', panelEnglish: '',
+    tabs, worlds, phrases, phrase: phrases[0], stars: 0, activeTab: 'home', panel: '',
     target: null, flight: '', pausedAudio: false, sceneFailed: false, mapFailed: false, mapReady: false, settings: {},
-    stats: {}, courseTotal:catalog.reduce((sum,topic)=>sum+topic.full,0), shop: [], cabinDecor: false, limitLabels: limits.map(value => value ? value + ' 分钟' : '不限时'),
-    difficulties:['萌芽启蒙','星光成长','梦境探索'], qualities: ['低', '中', '高'], limitIndex: 4, qualityIndex: 1,
     top: 26, bottom: 0, navTop: 77, capsuleSpace: 104, dialogueTop: 224, hitTop: 285, hitHeight: 283,
     sceneTop: 285, sceneBottom: 198, maskScene: false
   },
@@ -75,6 +64,7 @@ Page({
       this.scene.home()
     }
     this.isMap = false
+    this.mapTicket=null
     if (this.data.mapReady) this.setData({ mapReady: false })
     this.syncGyroscope()
   },
@@ -89,18 +79,11 @@ Page({
   onResize() { this.updateLayout() },
 
   refresh() {
-    const { settings, equipped, owned } = this.state
-    const stats = progress.summary(this.state)
-    const displayTime = stats.minutes ? stats.minutes + ' 分钟' : stats.seconds ? '不足 1 分钟' : '0 分钟'
-    const current = this.data.target
-    const topic = current ? growth(this.state).planets.find(planet=>planet.id===(current.route||current.id)) : null
-    if (topic && current.learned!==topic.learned) this.setData({ target:{...current,learned:topic.learned} })
-    const shop = progress.items.map(item => ({ ...item, owned: Boolean(owned[item.id]), active: equipped[item.slot] === item.id }))
-    this.setData({ settings, stats, shop, stars: stats.stars, displayTime, cabinDecor: Boolean(equipped.cabin),
-      qualityIndex: Math.max(0, qualityIds.indexOf(settings.quality)), limitIndex: Math.max(0, limits.indexOf(settings.limit)) })
+    const {settings}=this.state
+    this.setData({settings,stars:progress.stars(this.state)})
     audio.configure(settings)
     this.refreshLumi()
-    if (this.scene) this.scene.configure(settings, equipped)
+    this.scene?.configure(settings)
   },
 
   save() {
@@ -159,7 +142,7 @@ Page({
         if (!canvas || !canvas.requestAnimationFrame) throw new Error('WebGL canvas unavailable')
         const { width, height, density, stage } = this.viewport
         this.scene = createScene(canvas)
-        this.scene.configure(this.state.settings, this.state.equipped)
+        this.scene.configure(this.state.settings)
         this.scene.resize(width, height, density, stage)
         this.setData({ sceneFailed: false })
         if (this.data.panel === 'explore') this.openMap()
@@ -258,7 +241,7 @@ Page({
     this.clearTuning()
     audio.music()
     audio.stopVoice()
-    const choices = this.state.equipped.dance ? [...gestures,'Dance'] : gestures
+    const choices = gestures
     const shuffled = choices.filter(gesture => gesture !== this.lastGesture)
     const gesture = this.lastGesture ? shuffled[Math.floor(Math.random() * shuffled.length)] : 'Greeting'
     this.lastGesture = gesture
@@ -311,23 +294,29 @@ Page({
     }
   },
 
-  openMap() {
-    if (this.isMap || !this.scene) return
+  async openMap() {
+    if (this.isMap || !this.scene || this.mapTicket) return
+    const scene=this.scene, ticket={}
+    this.mapTicket=ticket
+    this.setData({mapFailed:false,mapReady:false})
     try {
-      this.scene.map()
-      this.isMap = true
-      if (this.data.target) this.scene.focus(this.data.target.id)
-      this.setData({ mapFailed: false, mapReady: true })
-    } catch (error) {
-      console.warn('Dream map:', error)
-      this.setData({ mapFailed: true, mapReady: false })
+      const ready=await scene.map()
+      if (!ready || this.mapTicket!==ticket || !this.visible || this.data.panel!=='explore')return
+      this.isMap=true
+      if(this.data.target)scene.focus(this.data.target.id)
+      this.setData({mapReady:true})
+    } catch(error) {
+      if(this.mapTicket!==ticket)return
+      console.warn('Dream map:',error.message)
+      this.setData({mapFailed:true,mapReady:false})
+    } finally {
+      if (this.mapTicket===ticket)this.mapTicket=null
     }
   },
 
   openPanel(event) {
     if(this.data.flight || this.navigating)return
     const id=event.detail?.id || event.currentTarget.dataset.panel
-    if(id==='cabin'){this.openPlanetCourse({route:'cabin',id:'cabin'});return}
     this.setPanel(id)
   },
 
@@ -335,26 +324,25 @@ Page({
 
   setPanel(id, keepVoice = false) {
     this.closeVoice()
-    const details = panels[id]
     if (id === 'parents' || id === 'play') {
       if (this.navigating) return
       this.navigating = true
       wx.navigateTo({url:'/pages/'+id+'/index',complete:()=>{this.navigating=false}})
       return
     }
-    if (id !== 'home' && !details) return
+    if (id !== 'home' && id !== 'explore') return
     this.clearTuning()
     this.clearFlight()
     if (!keepVoice) audio.stopVoice()
     this.resetTouch()
     this.mapCancel()
     this.setData({ panel: id === 'home' ? '' : id,
-      panelTitle: details ? details[0] : '', panelEnglish: details ? details[1] : '',
       activeTab: tabs.some(tab => tab.id === id) ? id : 'home', target: null })
     if (id === 'explore') {
       if (this.isMap && this.scene) this.scene.focus('')
       else this.openMap()
     } else if (this.scene) {
+      this.mapTicket=null
       this.scene.home()
       this.scene.play('Idle')
       this.isMap = false
@@ -374,8 +362,7 @@ Page({
     if (this.scene && this.isMap) this.scene.focus(id)
     audio.music()
     audio.sound('select')
-    const topic=growth(this.state).planets.find(item=>item.id===(target.route||target.id))
-    this.setData({ target:{...target,learned:topic?.learned||0} })
+    this.setData({target})
     this.layoutScene()
   },
 
@@ -425,16 +412,4 @@ Page({
     })
   },
 
-  practice(event) { this.playPhrase(Number(event.currentTarget.dataset.index), true) },
-
-  trade(event) {
-    const item = progress.items.find(entry => entry.id === event.currentTarget.dataset.id)
-    if (!item) return
-    const owned = this.state.owned[item.id]
-    const ok = owned ? progress.equip(this.state, item) : progress.buy(this.state, item)
-    if (!ok) return wx.showToast({ title: '再收集一些学习星星吧', icon: 'none' })
-    this.save()
-    if (!owned) audio.sound('star')
-    if (this.scene) this.scene.play(item.slot === 'dance' && this.state.equipped.dance ? 'Dance' : 'Outfit')
-  }
 })

@@ -46,7 +46,6 @@ Page({
     const {id}=event.detail
     if(id==='home')leave(wx)
     if(id==='explore')this.map()
-    if(id==='cabin')wx.navigateTo({url:'/worlds/cabin/index'})
   },
   review(){
     const key=progress.review(this.state,1)[0]

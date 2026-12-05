@@ -384,22 +384,6 @@ def open_book(x,y,z,s=1):
                   [.006*s,.008*s],GOLD,6)
     sweep('Gold bookmark',[(x,y,z+.070*s),(x,y-.15*s,z+.048*s),(x+.022*s,y-.22*s,z-.004*s)],[.012*s,.014*s,.021*s],GOLD,7)
 
-def fairy():
-    island(['9282b8','b49bd6','d7bdea'])
-    castle('f1c8de','a981dc',y=.30,middle=.92)
-    groves=[(-.64,.22,.98),(.64,.28,.86),(-.71,-.15,.62)]
-    for x,y,s in groves: grove(x,y,s,LILAC)
-    moon=[(-.57+.24*math.cos((14+i*31)*math.pi/180),.30, .82+.27*math.sin((14+i*31)*math.pi/180)) for i in range(12)]
-    sweep('Sculpted crescent moon',moon,[.026+.050*math.sin(math.pi*i/11) for i in range(12)],CREAM,12)
-    open_book(.06,-.50,.065,1.25)
-    for x,y,s in [(-.61,-.29,.14),(.58,-.32,.16),(-.39,.12,.13)]:
-        sweep('Brass lamp hook',[(x,y,0),(x,y,.26),(x+.044,y,.31),(x+.10,y,.25)],[.017,.014,.012,.012],WOOD)
-        rounded('Warm lantern',(x+.10,y,.205),(.098,.075,.093),GOLD,.017)
-        rounded('Lantern cap',(x+.10,y,.263),(.110,.087,.033),CREAM,.013)
-    house(.52,.08,.56,'e7bde5','8e82cb')
-    star('Floating story light',.58,.04,.77,.068,GOLD,True)
-    for x,y in [(-.52,-.57),(.36,-.66),(.53,-.46),(-.25,-.67)]:petals(x,y,tint='f7b9dd')
-
 def letter_world():
     island(['78a9ca','8ebbe2','b4dcda'])
     house(-.14,.26,1.43,CREAM,BLUE)
@@ -443,7 +427,7 @@ def town():
     star('Park ornament',-.66,-.02,.39,.052,GOLD,True)
 
 worlds={'animals':forest,'food':fruit_world,'rainbow':rainbow_world,'numbers':number_world,
-        'stories':fairy,'letters':letter_world,'daily':town}
+        'letters':letter_world,'daily':town}
 if WORLD=='all':
     for name,build in worlds.items():export_world(name,build)
 else:export_world(WORLD,worlds[WORLD])

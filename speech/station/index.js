@@ -9,22 +9,18 @@ const audio=require('../../lib/audio')
 const modes=[
   {id:'word',name:'单词跟读',caption:'听一个词，再试着读一遍。'},
   {id:'sentence',name:'句子跟读',caption:'听整句，也可以放慢语速。'},
-  {id:'dialogue',name:'情景对话',caption:'带着任务练习两轮英语。'},
-  {id:'story',name:'英语绘本',caption:'听原创故事，找找藏在画里的线索。'}
+  {id:'dialogue',name:'情景对话',caption:'带着任务练习两轮英语。'}
 ]
 const topics={home:'星光训练舱',animals:'动物星球',fruit:'水果星球',rainbow:'彩虹星球',numbers:'数字星球',
-  letters:'字母星球',stories:'童话星球',life:'生活星球'}
-const styleNames={word:'Teaching',sentence:'Speaking',dialogue:'Speaking',story:'Reading'}
+  letters:'字母星球',life:'生活星球'}
+const styleNames={word:'Teaching',sentence:'Speaking',dialogue:'Speaking'}
 const phonemes=[{id:'c',label:'/k/'},{id:'a',label:'/æ/'},{id:'t',label:'/t/'}]
-const storyChoices=[
-  {id:'lantern',name:'一盏灯笼'},{id:'flower',name:'一朵星星花'},{id:'hat',name:'一顶帽子'}
-]
 
 Page({
   data:{
-    modes,scenarios,phonemes,storyChoices,top:30,bottom:10,topic:'home',topicName:topics.home,guide:false,
+    modes,scenarios,phonemes,top:30,bottom:10,topic:'home',topicName:topics.home,guide:false,
     mode:'word',lesson:null,pos:0,total:0,indexLabel:'',screen:'hub',slow:false,chinese:false,spoken:false,practiced:false,
-    localPlaying:false,ended:false,storyFound:false,storyQuestion:false,feedback:'',stationEnabled:true,
+    localPlaying:false,ended:false,feedback:'',stationEnabled:true,
     scenario:null,turn:null,dialogChoices:[],dialogReady:false,voice:{...initial},prefs:{},today:{},plan:null,
     limit:false,reduced:false
   },
@@ -44,7 +40,7 @@ Page({
     this.learning=progress.load()
     this.refresh()
     audio.configure(this.learning.settings)
-    if(this.scene){this.scene.configure(this.learning.settings,this.learning.equipped);this.scene.resume()}
+    if(this.scene){this.scene.configure(this.learning.settings);this.scene.resume()}
     if(!this.voiceFlow)this.voiceFlow=createSession({api:wx,config:()=>profile.load(),
       audio:{play:(file,handlers)=>audio.speak(file,{rate:handlers.rate,play:handlers.start,end:handlers.end,error:handlers.error}),stopVoice:audio.stopVoice},
       paint:voice=>{if(this.visible)this.setData({voice})},
@@ -63,7 +59,7 @@ Page({
       if(!this.visible||!stage?.node||!stage.height)return
       try {
         this.scene=createScene(stage.node,{companion:true})
-        this.scene.configure(this.learning.settings,this.learning.equipped)
+        this.scene.configure(this.learning.settings)
         this.scene.resize(stage.width,stage.height,wx.getWindowInfo?.()?.pixelRatio || 1.5,{origin:stage.height*.63,span:stage.height*.91})
         this.scene.resume()
         this.scene.play('Curious')
@@ -101,7 +97,7 @@ Page({
   hub() {
     this.voiceFlow.cancel()
     this.stopClip()
-    this.setData({screen:'hub',ended:false,storyQuestion:false,feedback:''})
+    this.setData({screen:'hub',ended:false,feedback:''})
     this.scene?.play('Curious')
   },
   chooseMode(event){this.selectMode(event.currentTarget.dataset.id)},
@@ -126,9 +122,9 @@ Page({
     if(!lesson)return
     this.voiceFlow?.cancel()
     this.stopClip()
-    this.setData({lesson,pos,indexLabel:(pos+1)+' / '+this.deck.length,spoken:false,practiced:false,storyFound:false,
-      storyQuestion:false,feedback:'',chinese:this.data.prefs.chinese===2})
-    this.scene?.play(this.data.mode==='story'?'Reading':'Point')
+    this.setData({lesson,pos,indexLabel:(pos+1)+' / '+this.deck.length,spoken:false,practiced:false,
+      feedback:'',chinese:this.data.prefs.chinese===2})
+    this.scene?.play('Point')
   },
   shift(event){if(this.permit()&&!this.data.voice.busy)this.show(this.data.pos+Number(event.currentTarget.dataset.delta))},
   slow(){this.setData({slow:!this.data.slow})},
@@ -182,7 +178,7 @@ Page({
   preset() {
     if(!this.permit()||this.voiceFlow.state.busy)return
     this.stopClip()
-    this.voiceFlow.preset(this.input(),this.data.mode==='story'?'read':'teach')
+    this.voiceFlow.preset(this.input(),'teach')
   },
   voiceCancel(){this.voiceFlow.cancel();this.stopClip()},
   finishReading() {
@@ -232,24 +228,5 @@ Page({
     this.setData({ended:true,feedback:'两轮任务完成。See you next time!'})
     this.count('dialogue')
     this.voiceFlow.preset(this.input(),'goodbye')
-  },
-  discover(){
-    if(!this.permit()||!this.data.lesson?.art)return
-    this.setData({storyFound:true})
-    this.scene?.play('Reading')
-  },
-  question(){
-    if(this.data.mode==='story'&&this.permit()&&!this.data.ended)this.setData({storyQuestion:true,feedback:''})
-  },
-  chooseStory(event) {
-    if(this.data.ended || !this.data.storyQuestion || !this.permit())return
-    if(event.currentTarget.dataset.id==='flower') {
-      this.setData({ended:true,feedback:'答对了，是一朵星星花。'})
-      this.count('story')
-      this.voiceFlow.preset(this.input(),'done')
-    } else {
-      this.setData({feedback:'再看一眼最后一幅画，找找植物开出了什么。'})
-      this.scene?.play('Encourage')
-    }
   }
 })

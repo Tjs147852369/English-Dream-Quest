@@ -2,7 +2,6 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const {createOrbit}=require('../lib/orbit-control')
 const {surface,profiles,createGovernor}=require('../lib/render-quality')
-const {roomLayout}=require('../worlds/cabin/layout')
 const limits={width:4096,height:4096,buffer:4096}
 
 test('viewport reserves native UI while using the visible surface for the HiDPI budget',()=>{
@@ -86,16 +85,4 @@ test('pinching clamps zoom and suppresses a trailing tap after either finger lif
   assert.equal(control.end(0,174,false),false)
   control.reset()
   assert.deepEqual(control.view,{yaw:0,pitch:0,zoom:1})
-})
-
-test('the cabin uses the artwork crop to anchor buttons and keeps touch targets inside the frame',()=>{
-  for(const [width,height,safe] of [[320,568,0],[375,812,34],[432,965,30],[780,660,14]]){
-    const frame=roomLayout(width,height,36,safe)
-    assert(frame.y>=157 && frame.y+frame.h <= height-safe-80)
-    assert(frame.spots[1].x < frame.spots[0].x && frame.spots[0].x < frame.spots[2].x)
-    for(const spot of frame.spots){
-      assert(spot.x>=25 && spot.x<=frame.w-25)
-      assert(spot.y>=25 && spot.y<=frame.h-36)
-    }
-  }
 })

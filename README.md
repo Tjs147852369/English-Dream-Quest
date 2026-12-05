@@ -17,7 +17,7 @@ node --test tests/*.test.cjs
 
 ## 课程与素材
 
-七颗星球共有 129 个词句或绘本画面，以及 27 种小游戏。字母课程单独播放字母名称和代表性字母音，Q 在常见的 qu 组合中示范。短元音和 CVC 的顺序参考系统拼读中先学习辅音和短元音的做法。课程为本项目自编。 [UFLI 拼读范围与顺序](https://ufli.education.ufl.edu/wp-content/uploads/2022/01/UFLI-Scope-and-Sequence-5-21-2.pdf)
+六颗星球共有 121 个词句，配有听力、图文配对和进阶小游戏。字母课程单独播放字母名称和代表性字母音，Q 在常见的 qu 组合中示范。短元音和 CVC 的顺序参考系统拼读中先学习辅音和短元音的做法。课程为本项目自编。 [UFLI 拼读范围与顺序](https://ufli.education.ufl.edu/wp-content/uploads/2022/01/UFLI-Scope-and-Sequence-5-21-2.pdf)
 
 语音使用 Piper 的美式英语 LJSpeech 模型离线生成。字母音通过显式 IPA 音素序列单独合成。发布前仍需由英语教师或配音人员听审，尤其核对孤立塞音和短元音。背景音和提示音为本项目合成。 [Piper 音色说明](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD)
 
@@ -29,7 +29,6 @@ node --test tests/*.test.cjs
 | `learning/assets/forest/` | 金色树隙光、瀑布、溪流和木桥的低视角童话森林。互动动物沿用原图，猫尾、狗尾、兔耳、鱼鳍和鸟翼从各自的原插画分层 |
 | `worlds/fruit/assets/` | 4×3 无字水果图集，奶油背景。另一张为清晨果园，含巨型苹果、篮子和暖灯果汁小屋 |
 | `worlds/rainbow/assets/`、`worlds/numbers/assets/`、`worlds/letters/assets/`、`worlds/life/assets/` | 统一画风的四格场景图，依次为虹桥城堡、数字轨道城市、字母广场和微型生活小镇 |
-| `worlds/stories/assets/` | 两行各四格的原创绘本，红狐狸 Mira 和蓝鸟 Pip 在月色森林里种下一颗星星花，并找回湖边灯笼的光 |
 | `worlds/cabin/assets/` | 暖金室内光、紫蓝软装、星空圆窗、专属充电床和书架的原创宇宙卧室 |
 
 ## 渲染与数据
@@ -41,7 +40,7 @@ node --test tests/*.test.cjs
 
 ## 交付预览
 
-[首页与 Lumi](previews/v5-home.jpg) · [首页前后对比](previews/v5-home-comparison.jpg) · [星图](previews/v5-map.jpg) · [七颗星球](previews/v5-planets.jpg) · [梦境小屋](previews/v5-scene-cabin.jpg)
+[首页与 Lumi](previews/v5-home.jpg) · [首页前后对比](previews/v5-home-comparison.jpg) · [星图](previews/v5-map.jpg)
 
 [Blender 母版](design/Lumi-V5.glb) · [多角度与表情](previews/v5-lumi-views.jpg) · [骨骼飞行动画](previews/v5-lumi-flight.gif) · [V5 验收和英语教师审核清单](design/V5-验收记录.md)
 
@@ -49,7 +48,7 @@ node --test tests/*.test.cjs
 
 ## V4 Lumi 语音陪练
 
-首页「和 Lumi 说」进入轻量语音交互。七颗星球的「和 Lumi 开口练习」进入相应主题的训练舱。离线课内包含单词、句子、六个双轮情景和一篇分三档句长的原创故事。慢速播放使用微信音频组件的播放速率。
+首页「和 Lumi 说」进入轻量语音交互。六颗星球的「和 Lumi 开口练习」进入相应主题的训练舱。离线课内包含单词、句子和六个双轮情景。慢速播放使用微信音频组件的播放速率。
 
 默认模拟 AI 和录音关闭。家长可完成确认、开启本机模拟或单独同意录音，并设置日期额度、语速和中文辅助。本机仅保存练习计数、授权设置和原课程记录。录音要求额外通过微信隐私及麦克风权限。在模拟模式中，语音文件不会上传或用来推断孩子说了什么。
 

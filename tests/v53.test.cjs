@@ -5,7 +5,7 @@ const {shortDeck,finishShort}=require('../lib/course/short-lesson')
 const {words}=require('../learning/words')
 const progress=require('../lib/progress')
 const {unlocked}=require('../lib/course/engine')
-const topics=['fruit','rainbow','letters','numbers','stories','life']
+const topics=['fruit','rainbow','letters','numbers','life']
 
 let animal
 global.Page=definition=>{animal=definition}
@@ -29,7 +29,7 @@ function setup(definition) {
   return page
 }
 
-test('each of the existing six world courses has the same three-card listen and picture-pairing flow',()=>{
+test('each of the existing five world courses has the same three-card listen and picture-pairing flow',()=>{
   for(const id of topics) {
     const course=require('../worlds/'+id+'/data')
     const page=setup(coursePage(course))

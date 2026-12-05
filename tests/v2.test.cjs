@@ -5,7 +5,6 @@ const path = require('node:path')
 const progress = require('../lib/progress')
 const { words } = require('../learning/words')
 const { createMotion } = require('../lib/motion')
-const { createPlanets } = require('../lib/planets')
 
 const root = path.resolve(__dirname, '..')
 const stateKey = 'english-dream-quest:v2'
@@ -61,22 +60,13 @@ function reset() {
   now = Date.now()
 }
 
-test('migrates V1 settings and phrase rewards, and purchases only debit once', () => {
+test('migrates V1 settings and deduplicates existing phrase rewards', () => {
   reset()
   storage.set(legacyKey, { collected: [0, 0, 1, 3, 9], voice: false, motion: true })
-  const state = progress.load()
-  assert.equal(progress.stars(state), 3)
-  assert.equal(state.settings.voice, false)
-  const antenna = progress.items.find(item => item.id === 'antenna')
-  assert(progress.buy(state, antenna))
-  assert.equal(progress.stars(state), 1)
-  assert.equal(progress.buy(state, antenna), false)
-  progress.equip(state, antenna)
-  progress.save(state)
-  const reopened = progress.load()
-  assert.equal(reopened.owned.antenna, 2)
-  assert.equal(reopened.equipped.antenna, undefined)
-  assert.equal(progress.award(reopened, 'phrase:1'), 0)
+  const state=progress.load()
+  assert.equal(progress.stars(state),3)
+  assert.equal(state.settings.voice,false)
+  assert.equal(progress.award(state,'phrase:1'),0)
 })
 
 test('records browsing separately from mastery and prioritizes mistakes for review', () => {
@@ -173,21 +163,6 @@ test('daily time limit blocks lesson and game entry', () => {
     vm.beginGame('rescue')
     assert.equal(vm.data.screen, 'hub')
   } finally { vm.onUnload() }
-})
-
-test('planet batches fit WebGL 1 indices and release all seven meshes', () => {
-  const released = []
-  const universe = createPlanets(mesh => {
-    assert.equal(mesh.vertices.length % 9, 0)
-    const vertices = mesh.vertices.length / 9
-    assert(vertices < 65536)
-    assert(mesh.indices.every(index => index >= 0 && index < vertices))
-    return mesh
-  }, mesh => released.push(mesh))
-  assert.equal(universe.items.length, 7)
-  assert.equal(new Set(universe.items.map(item => item.id)).size, 7)
-  universe.dispose()
-  assert.equal(released.length, 7)
 })
 
 test('every motion clip yields finite poses and begins from its current pose', () => {

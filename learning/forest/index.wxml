@@ -20,6 +20,12 @@
       <image class="wag-tail" src="/learning/assets/forest/dog-tail.png" mode="aspectFit" />
       <image src="/learning/assets/forest/dog-body.png" mode="aspectFit" />
     </block>
+    <block wx:elif="{{animated === item.id && !reduced}}">
+      <view class="sprite">
+        <image class="sprite-detail" src="/learning/assets/forest/{{item.id}}-detail.png" mode="aspectFit" />
+        <image src="/learning/assets/forest/{{item.id}}-body.png" mode="aspectFit" />
+      </view>
+    </block>
     <image wx:else src="{{item.art}}" mode="aspectFit" />
   </button>
   <view wx:if="{{selected}}" class="grove-word">

@@ -39,7 +39,7 @@
   text-shadow: 0 2px 20px rgba(110,160,255,.65), 0 2px 9px #0a1432;
   pointer-events: none;
 }
-.brand-flourish { display: flex; justify-content: center; align-items: center; gap: 10px; color: #ffd28b; font-size: 12px; margin-bottom: 3px; }
+.brand-flourish { display: flex; justify-content: center; align-items: center; gap: 10px; color: #ffdaa3; font-size: 10px; margin-bottom: 4px; opacity:.79; }
 .brand-flourish view { width: 28px; height: 1px; background: linear-gradient(90deg, transparent, #fcdcae99); }
 .brand-flourish view:last-child { transform: rotate(180deg); }
 .brand-title { font-weight: 800; font-size: 79rpx; line-height: 1.17; letter-spacing: .09em; text-indent: .09em; }
@@ -106,7 +106,7 @@
   border-radius: 25px;
   border: 1px solid #b0edffbb;
   background: linear-gradient(160deg, #71c9eadf, #425bcced 57%, #2e3d9af5);
-  box-shadow: inset 0 1px 2px #d8f7ff92, 0 0 28px #79ccff52, 0 8px 18px #0a133b60;
+  box-shadow: inset 0 1px 2px #d8f7ff78, 0 0 19px #79ccff31, 0 8px 18px #0a133b60;
   overflow: hidden;
 }
 .start-orbit {

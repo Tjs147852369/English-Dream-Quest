@@ -27,14 +27,16 @@ Page({
       wx.showToast({ title:'今天的探险时间到了', icon:'none' })
       return
     }
-    this.setData({ selected:{...word, action:lines[id]}, animated:id,showAction:false })
     clearTimeout(this.animalTimer)
-    this.animalTimer=setTimeout(()=>this.setData({ animated:'' }),780)
+    const restart = this.data.animated === id
+    this.setData({ selected:{...word, action:lines[id]}, animated:restart?'':id,showAction:false },()=>{
+      if (restart && this.visible && this.data.selected?.id === id) this.setData({animated:id})
+    })
+    this.animalTimer=setTimeout(()=>this.setData({ animated:'' }),990)
     if (this.scene) this.scene.play(id==='bird'?'Inspect':'Point')
     audio.music('/learning/assets/forest/forest.mp3')
     audio.sound('animal')
     this.followVoice(word,word.wordAudio)
-
   },
 
   followVoice(word,path) {

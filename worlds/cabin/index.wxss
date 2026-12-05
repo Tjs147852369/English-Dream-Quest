@@ -1,5 +1,7 @@
 .room{position:relative;height:100vh;width:100%;overflow:hidden;background:#1b2845}
 .room-art,.room-canvas,.room-shade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lamplight{position:absolute;inset:34% 0 10%;pointer-events:none;background:radial-gradient(ellipse at 16% 55%,#ffdba12e,transparent 49%);opacity:1;transition:opacity .32s}
+.dimmed .lamplight{opacity:0}.still .lamplight{transition:none}
 .room-shade{background:linear-gradient(180deg,#10203acc,transparent 34%,transparent 67%,#10192fdd)}
 .room.dimmed .room-shade{background:linear-gradient(180deg,#10203ae5,#0f1d4450 37%,#0f1d4440 66%,#10192fdd)}
 .room-nav{position:absolute;top:var(--nav);left:18px;display:flex;gap:7px;align-items:center}
@@ -10,7 +12,7 @@
 .room-title{position:absolute;top:calc(var(--nav) + 48px);left:18px;text-shadow:0 2px 12px #151f38}
 .room-title text{font-size:11px;letter-spacing:.22em;color:#e4d9f2}
 .room-title view{font-size:32px;font-weight:800;letter-spacing:.07em}
-.hotspot{position:absolute;transform:translate(-50%,-50%);min-height:40px;white-space:nowrap;padding:8px 11px;border-radius:15px;border:1px solid #e1dbff75;background:#26345dde;font-size:12px}
+.hotspot{position:absolute;transform:translate(-50%,-50%);min-height:45px;white-space:nowrap;padding:8px 11px;border-radius:18px;border:1px solid #e1dbff75;background:#202f54e9;font-size:12px}
 .room-message{position:absolute;bottom:calc(var(--safe) + 68px);left:18px;right:18px;padding:7px;text-align:center;color:#ffe7bd;font-size:14px;text-shadow:0 1px 6px #10203a}
 .room-actions{position:absolute;bottom:calc(var(--safe) + 8px);left:15px;right:15px;display:flex;gap:8px}
 .room-actions button{flex:1;min-height:51px;border:1px solid #e0d0ffa5;border-radius:17px;background:#354470ee;color:#f7f0ff;font-size:15px;font-weight:730}

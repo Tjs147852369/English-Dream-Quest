@@ -43,7 +43,10 @@ Page({
       this.refreshEnvironment()
     }
     if(id==='lumi')audio.speak('/assets/hello.wav')
-    if(this.scene)this.scene.play(activity.action)
+    if(this.scene) {
+      this.scene.approachFurniture(id)
+      this.scene.play(activity.action)
+    }
     this.setData({message:activity.message})
   },
 

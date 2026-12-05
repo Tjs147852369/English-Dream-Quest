@@ -1,4 +1,4 @@
-"""Build an editable, armature-based GLB prototype using the native Lumi mesh and sampled poses."""
+"""Assemble and shade Lumi's mesh, bind the armature, and export animated glTF."""
 import collections
 import json
 import math
@@ -52,11 +52,15 @@ palette = {0: "Ceramic", 1: "Anodized metal", 2: "Smoked glass", 3: "Indicator",
 for (rgb, kind), parts in groups.items():
     material = bpy.data.materials.new(palette[kind])
     material.use_nodes = True
+    material["surfaceKind"] = kind
     shader = material.node_tree.nodes.get("Principled BSDF")
     shader.inputs["Base Color"].default_value = (*rgb, 1.0)
-    shader.inputs["Metallic"].default_value = 0.72 if kind == 1 else 0.12
-    shader.inputs["Roughness"].default_value = 0.14 if kind == 2 else 0.29 if kind < 3 else 0.42
-    shader.inputs["Coat Weight"].default_value = 0.52 if kind in (0, 2) else 0.25
+    shader.inputs["Metallic"].default_value = 0.70 if kind == 1 else 0.10
+    shader.inputs["Roughness"].default_value = {0: .32, 1: .27, 2: .13}.get(kind, .42)
+    shader.inputs["Coat Weight"].default_value = {0: .46, 1: .22, 2: .78}.get(kind, 0)
+    shader.inputs["Coat Roughness"].default_value = .10 if kind == 2 else .21
+    if kind == 0 and min(rgb) > .55:
+        shader.inputs["Coat Tint"].default_value = (.85, .95, 1, 1)
     if kind >= 3:
         shader.inputs["Emission Color"].default_value = (*rgb, 1.0)
         shader.inputs["Emission Strength"].default_value = 0.65

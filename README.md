@@ -1,8 +1,8 @@
-# 英语梦游记 · English Dream Quest V4
+# 英语梦游记 · English Dream Quest V5
 
 ## 运行与真机验证
 
-这是原有的原生微信小程序。用微信开发者工具导入本目录，选择基础库 3.7.3 或兼容版本，再点「编译」。无需 npm 依赖、账号系统或服务端。
+这是原有的原生微信小程序。用微信开发者工具导入本目录，选择基础库 3.7.3 或兼容版本，V5 在工具基础库 3.18.2 验证预览编译，再点「编译」。无需 npm 依赖、账号系统或服务端。
 
 1. 从[微信官方页面](https://developers.weixin.qq.com/miniprogram/dev/devtools/download.html)安装开发者工具，用拥有项目开发权限的微信账号登录。
 2. 本地查看可先用当前游客配置。真机预览时，在导入界面选择自己的小程序 AppID，并确认当前账号已添加为项目开发成员。
@@ -26,7 +26,7 @@ node --test tests/*.test.cjs
 | 资源目录 | 生成提示 |
 | --- | --- |
 | `learning/assets/animals/` | 5×3 无字图集，15 只可辨认动物的全身肖像，柔软 3D 材质和浅鼠尾草背景 |
-| `learning/assets/forest/` | 金色树隙光、瀑布、溪流和木桥的低视角童话森林。互动动物沿用原图，狗尾巴和鸟翼从同一插画分层 |
+| `learning/assets/forest/` | 金色树隙光、瀑布、溪流和木桥的低视角童话森林。互动动物沿用原图，猫尾、狗尾、兔耳、鱼鳍和鸟翼从各自的原插画分层 |
 | `worlds/fruit/assets/` | 4×3 无字水果图集，奶油背景。另一张为清晨果园，含巨型苹果、篮子和暖灯果汁小屋 |
 | `worlds/rainbow/assets/`、`worlds/numbers/assets/`、`worlds/letters/assets/`、`worlds/life/assets/` | 统一画风的四格场景图，依次为虹桥城堡、数字轨道城市、字母广场和微型生活小镇 |
 | `worlds/stories/assets/` | 两行各四格的原创绘本，红狐狸 Mira 和蓝鸟 Pip 在月色森林里种下一颗星星花，并找回湖边灯笼的光 |
@@ -37,11 +37,13 @@ node --test tests/*.test.cjs
 - 首页与星球地图实时绘制。学习场景和小屋采用原创绘景、实时 3D 道具和同一套 Lumi 模型。无 WebGL 时保留插画、课程和触摸交互。
 - 每颗星球和小屋各有分包。离开 3D 场景释放环境缓冲区，切到后台停止音频和绘制。低、中、高画质沿用同一课程入口。预览截图和测试不计入运行包。
 - 保留 V1 迁移规则及 V2 存储键。新增字段按需写入本地记录。答题、完成关卡和主动学习决定成长记录。每日任务可略过。
-- 已检查 Blender 5.2 LTS。当前使用原程序化 Lumi，并提供 `createScene(canvas, { characterFactory })` 替换入口。替换实现应返回带 `draw` 方法的角色，复用现有姿态参数、装备槽和场景变换。正式 GLB 还需统一骨骼映射、面罩表情和推进器挂点，再验证微信端解码、内存和变体切换。当前未打包 GLB 或 GLB 加载器。
+- 中、高画质使用内置轻量 GLB，骨骼矩阵由现有状态机驱动。面罩表情、发光部件和装备分别挂载到现有角色关节。低画质使用程序化模型，无 WebGL 时显示同款角色的透明渲染图。
 
 ## 交付预览
 
-[首页与 Lumi](previews/home.jpg) · [星图和七颗星球](previews/planets.jpg) · [梦境小屋](previews/cabin.jpg)
+[首页与 Lumi](previews/v5-home.jpg) · [首页前后对比](previews/v5-home-comparison.jpg) · [星图](previews/v5-map.jpg) · [七颗星球](previews/v5-planets.jpg) · [梦境小屋](previews/v5-scene-cabin.jpg)
+
+[Blender 母版](design/Lumi-V5.glb) · [多角度与表情](previews/v5-lumi-views.jpg) · [骨骼飞行动画](previews/v5-lumi-flight.gif) · [V5 验收和英语教师审核清单](design/V5-验收记录.md)
 
 预览来自本地浏览器的完整交互测试，画面里的积分与进度属于测试会话。图片已在打包配置中排除。
 
@@ -53,6 +55,6 @@ node --test tests/*.test.cjs
 
 [语音架构、API 配置、供应商候选和费用](backend/README.md)
 
-Blender 骨骼验证文件位于 [Lumi-rig-preview.glb](design/Lumi-rig-preview.glb)，由同一 Lumi 网格导出，包含 13 个关节和 14 个动作。导出脚本与文件作为开发资产保存。小程序的 WebGL 运行时继续使用轻量程序化模型。GLB 的移动端解码、独立表情变形和服装网格仍待集成。
+V4 的 [Lumi 骨骼原型](design/Lumi-rig-preview.glb) 随源码保留，包含 13 个关节和 14 个动作。V5 母版与运行时接入见上方交付。
 
 [首页入口](previews/v4-home.jpg) · [模拟录音](previews/v4-recording.jpg) · [模拟回复与动画](previews/v4-speaking.jpg) · [训练舱](previews/v4-station.jpg)

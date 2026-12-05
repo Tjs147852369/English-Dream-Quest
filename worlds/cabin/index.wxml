@@ -1,6 +1,7 @@
 <view class="room {{reduced ? 'still' : ''}} {{lampOn ? 'lit' : 'dimmed'}}" style="--safe:{{bottom}}px;--nav:{{top}}px"
  bindtouchmove="sceneryTouch" bindtouchend="sceneryReset" bindtouchcancel="sceneryReset">
   <image class="room-art" src="/worlds/cabin/assets/room.jpg" mode="aspectFill" />
+  <view class="lamplight"></view>
   <canvas id="environment" class="room-canvas" type="webgl" />
   <view class="room-shade"></view>
   <view class="room-nav">

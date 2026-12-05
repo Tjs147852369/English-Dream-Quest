@@ -1,4 +1,4 @@
-# 英语梦游记 · English Dream Quest V3
+# 英语梦游记 · English Dream Quest V4
 
 ## 运行与真机验证
 
@@ -44,3 +44,15 @@ node --test tests/*.test.cjs
 [首页与 Lumi](previews/home.jpg) · [星图和七颗星球](previews/planets.jpg) · [梦境小屋](previews/cabin.jpg)
 
 预览来自本地浏览器的完整交互测试，画面里的积分与进度属于测试会话。图片已在打包配置中排除。
+
+## V4 Lumi 语音陪练
+
+首页「和 Lumi 说」进入轻量语音交互。七颗星球的「和 Lumi 开口练习」进入相应主题的训练舱。离线课内包含单词、句子、六个双轮情景和一篇分三档句长的原创故事。慢速播放使用微信音频组件的播放速率。
+
+默认模拟 AI 和录音关闭。家长可完成确认、开启本机模拟或单独同意录音，并设置日期额度、语速和中文辅助。本机仅保存练习计数、授权设置和原课程记录。录音要求额外通过微信隐私及麦克风权限。在模拟模式中，语音文件不会上传或用来推断孩子说了什么。
+
+[语音架构、API 配置、供应商候选和费用](backend/README.md)
+
+Blender 骨骼验证文件位于 [Lumi-rig-preview.glb](design/Lumi-rig-preview.glb)，由同一 Lumi 网格导出，包含 13 个关节和 14 个动作。导出脚本与文件作为开发资产保存。小程序的 WebGL 运行时继续使用轻量程序化模型。GLB 的移动端解码、独立表情变形和服装网格仍待集成。
+
+[首页入口](previews/v4-home.jpg) · [模拟录音](previews/v4-recording.jpg) · [模拟回复与动画](previews/v4-speaking.jpg) · [训练舱](previews/v4-station.jpg)

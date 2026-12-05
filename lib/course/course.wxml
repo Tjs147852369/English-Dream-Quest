@@ -14,6 +14,7 @@
     <block wx:if="{{view === 'hub'}}">
       <view class="course-summary"><text>{{levelLabel}}</text><text>已学习 {{learned}} / {{course.fullCount}}</text></view>
       <button wx:if="{{canReview}}" class="course-review" bindtap="reviewCourse">回想练习 <text>›</text></button>
+      <button class="course-review lumi-course" bindtap="trainWithLumi">和 Lumi 开口练习 <text>›</text></button>
       <view class="group-name">学习章节</view>
       <button wx:for="{{chapters}}" wx:key="id" class="course-row" bindtap="openChapter" data-id="{{item.id}}" disabled="{{!item.allowed}}">
         <view class="row-bead"></view><text>{{item.label}}</text><text>{{item.allowed ? item.count + ' 课' : '等级 ' + item.level}}</text><text>›</text>
@@ -44,6 +45,7 @@
       <button wx:if="{{lesson.example}}" class="example-line" data-kind="example" bindtap="hear">
         <image src="/assets/sound.svg" mode="aspectFit" /><text>{{lesson.example}}</text>
       </button>
+      <button class="minor" bindtap="trainWithLumi">和 Lumi 练本星球的英语 ›</button>
       <view class="paging">
         <button bindtap="shift" data-delta="-1" disabled="{{index === 0}}" aria-label="上一课">‹</button>
         <text>{{index+1}} / {{length}}</text>

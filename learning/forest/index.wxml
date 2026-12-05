@@ -24,6 +24,7 @@
   </button>
   <view wx:if="{{selected}}" class="grove-word">
     <text class="grove-en">{{selected.en}}</text><text>{{selected.zh}}</text>
+    <button bindtap="trainWithLumi">跟 Lumi 读</button>
     <button bindtap="hearAction" aria-label="听动物动作例句"><image src="/assets/sound.svg" mode="aspectFit" />例句</button>
   </view>
   <view wx:if="{{showAction && selected}}" class="grove-example">{{selected.action}}</view>

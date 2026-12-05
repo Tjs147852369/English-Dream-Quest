@@ -19,7 +19,7 @@
   </view>
 
   <view class="encounter" wx:if="{{!panel && !flight}}">
-    <button class="dialogue" bindtap="speak" aria-label="播放 {{phrase.en}}" hover-class="pressed">
+    <button wx:if="{{!voiceOpen}}" class="dialogue" bindtap="speak" aria-label="播放 {{phrase.en}}" hover-class="pressed">
       <view class="portrait"><image class="icon" src="/assets/sound.svg" mode="aspectFit" /></view>
       <view class="dialogue-copy">
         <text class="dialogue-en">{{phrase.en}}</text>
@@ -28,6 +28,31 @@
     </button>
     <button class="lumi-touch" bindtap="interact" aria-label="和 Lumi 互动" hover-class="none"></button>
     <view wx:if="{{sceneFailed}}" class="fallback-lumi"><image src="/assets/lumi-preview.png" mode="aspectFit" /><button class="scene-status" bindtap="retryScene">重新载入 3D</button></view>
+  </view>
+
+  <button wx:if="{{!panel && !flight && !voiceOpen}}" class="lumi-mic" bindtap="openVoice" aria-label="打开 Lumi 星光麦克风" hover-class="pressed">
+    <image src="/assets/lumi/mic.svg" mode="aspectFit" /><text>和 Lumi 说</text>
+  </button>
+  <view wx:if="{{voiceOpen}}" class="home-voice mic-{{lumiVoice.phase}}" aria-live="polite">
+    <view class="home-voice-head">
+      <image src="/assets/lumi/mic.svg" mode="aspectFit" />
+      <view><text>{{lumiVoice.label}}</text><text>{{lumiVoice.engine || '本机模拟 · 录音需监护人授权'}}</text></view>
+      <button bindtap="closeVoice" aria-label="关闭麦克风">×</button>
+    </view>
+    <view wx:if="{{lumiVoice.recording && lumiVoice.measured || lumiVoice.phase === 'Speaking'}}" class="home-wave">
+      <view style="--volume:{{lumiVoice.loudness}};--factor:.4"></view><view style="--volume:{{lumiVoice.loudness}};--factor:.75"></view><view style="--volume:{{lumiVoice.loudness}};--factor:1"></view><view style="--volume:{{lumiVoice.loudness}};--factor:.72"></view><view style="--volume:{{lumiVoice.loudness}};--factor:.42"></view>
+    </view>
+    <text wx:if="{{lumiVoice.en}}" class="home-reply">{{lumiVoice.en}}</text>
+    <text wx:if="{{lumiVoice.zh}}" class="home-ai-note">{{lumiVoice.zh}}</text>
+    <text wx:if="{{lumiVoice.message}}" class="home-ai-note">{{lumiVoice.message}}</text>
+    <view class="home-voice-actions">
+      <button wx:if="{{lumiPrefs.ai}}" bindtap="voiceRecord" disabled="{{lumiVoice.busy && !lumiVoice.recording}}">{{lumiVoice.recording ? '停止录音' : '按键录音'}}</button>
+      <button wx:if="{{lumiVoice.busy}}" bindtap="voiceCancel">{{lumiVoice.recording ? '取消' : '中断'}}</button>
+      <button wx:if="{{lumiPrefs.ai && !lumiVoice.busy}}" bindtap="voiceDemo">模拟一轮</button>
+      <button wx:if="{{!lumiVoice.busy}}" bindtap="voiceOffline">离线示范</button>
+      <button wx:if="{{!lumiVoice.busy}}" bindtap="openTraining">训练舱 ›</button>
+    </view>
+    <button wx:if="{{!lumiPrefs.ai}}" class="home-guardian" bindtap="openParentVoice">请监护人设置语音功能</button>
   </view>
 
   <view class="launch" wx:if="{{!panel && !flight}}">
@@ -73,6 +98,7 @@
       </view>
       <scroll-view scroll-y class="panel-content" enhanced show-scrollbar="{{false}}">
         <block wx:if="{{panel === 'play'}}">
+          <button class="panel-button" bindtap="openTraining">Lumi 英语训练舱 ›</button>
           <button class="panel-button" bindtap="openAnimal">进入动物星球 · 学习与小游戏</button>
           <button wx:if="{{stats.review > 0}}" class="panel-button secondary" bindtap="openReview">复习待练单词 · {{stats.review}} 个</button>
           <button class="panel-button secondary" data-panel="explore" bindtap="openPanel">查看七大星球课程</button>
@@ -96,7 +122,34 @@
             </view>
           </block>
         </block>
+        <block wx:elif="{{panel === 'privacy'}}">
+          <view class="privacy-copy">
+            <text>本地学习数据</text><text>在本机保存课程、积分、装备、授权设置及按日汇总的练习次数。不会询问孩子的真实姓名、住址、学校、电话或照片。</text>
+            <text>麦克风与模拟交互</text><text>只有监护人确认且通过微信隐私及录音权限后，按下按钮才开始录音。模拟模式不会识别或上传录音，并在结束或取消后清理临时音频，不保存逐句交流内容。</text>
+            <text>家长的选择</text><text>可关闭 AI 或口语训练、撤回录音同意、管理系统权限，或在家长中心删除本机记录。当前没有启用第三方语音服务。</text>
+          </view>
+          <button class="panel-button secondary" bindtap="wxPrivacy">查看微信端隐私指引</button>
+          <button class="panel-button secondary" bindtap="openParentVoice">返回家长设置</button>
+        </block>
         <block wx:elif="{{panel === 'parents'}}">
+          <view class="subheading">Lumi 智能伙伴</view>
+          <view class="setting"><view><text>AI 功能</text><text>当前仅支持标注的本机模拟</text></view><switch checked="{{lumiPrefs.ai}}" data-key="ai" bindchange="updateLumiSetting" color="#49CFFF" /></view>
+          <view class="setting"><view><text>英语口语训练</text><text>包含离线自练</text></view><switch checked="{{lumiPrefs.practice}}" data-key="practice" bindchange="updateLumiSetting" color="#49CFFF" /></view>
+          <view class="setting"><view><text>监护人录音授权</text><text>{{lumiPrefs.voiceConsent ? '本机模拟已同意' : '尚未同意 · 默认关闭'}}</text></view><button class="small-action" bindtap="consentVoice">{{lumiPrefs.voiceConsent ? '撤回同意' : '阅读并授权'}}</button></view>
+          <view class="setting"><view><text>麦克风权限</text><text>{{micPermission}}</text></view><button class="small-action" bindtap="openMicSettings">系统设置</button></view>
+          <view class="setting"><view><text>每日 AI 互动时长</text><text>今日使用 {{lumiStats.seconds}} 秒 · {{lumiStats.turns}} 轮</text></view><picker mode="selector" data-key="minutes" value="{{lumiMinuteIndex}}" range="{{lumiMinutes}}" bindchange="updateLumiSetting"><view class="picker-value">{{lumiMinutes[lumiMinuteIndex]}} ›</view></picker></view>
+          <view class="setting"><view><text>互动频率</text><text>互动额度每日恢复</text></view><picker mode="selector" data-key="frequency" value="{{lumiPrefs.frequency==='regular'?1:0}}" range="{{lumiFrequency}}" bindchange="updateLumiSetting"><view class="picker-value">{{lumiFrequency[lumiPrefs.frequency==='regular'?1:0]}} ›</view></picker></view>
+          <view class="setting"><view><text>英语语速</text></view><picker mode="selector" data-key="rate" value="{{lumiSpeedIndex}}" range="{{lumiSpeeds}}" bindchange="updateLumiSetting"><view class="picker-value">{{lumiSpeeds[lumiSpeedIndex]}} ›</view></picker></view>
+          <view class="setting"><view><text>中文辅助</text></view><picker mode="selector" data-key="chinese" value="{{lumiPrefs.chinese}}" range="{{lumiRatio}}" bindchange="updateLumiSetting"><view class="picker-value">{{lumiRatio[lumiPrefs.chinese]}} ›</view></picker></view>
+          <view class="empty-note">今日自练 {{lumiStats.practice}} 次 · 情景 {{lumiStats.dialogs}} 次 · 绘本 {{lumiStats.stories}} 次</view>
+          <view class="empty-note">今日模拟 {{lumiStats.mock}} 轮 · 离线回退 {{lumiStats.offline}} 轮 · 在线 {{lumiStats.online}} 轮。自练次数未作为发音测评。</view>
+          <view class="subheading">个性化复习</view>
+          <view class="empty-note">推荐 {{lumiPlan.planet}} · {{lumiPlan.task}}</view>
+          <view class="empty-note">{{lumiPlan.week}}</view>
+          <view wx:if="{{lumiPlan.hard.length}}" class="lumi-vocab"><text>先重听</text><text wx:for="{{lumiPlan.hard}}" wx:key="id">{{item.text}}</text></view>
+          <view wx:if="{{lumiPlan.recent.length}}" class="lumi-vocab"><text>最近练习</text><text wx:for="{{lumiPlan.recent}}" wx:key="id">{{item.text}}</text></view>
+          <view class="parent-data-buttons"><button class="small-action" bindtap="privacyLumi">隐私与数据说明</button><button class="small-action erase" bindtap="eraseLearning">删除本机记录</button></view>
+          <view class="subheading">课程学习记录</view>
           <view class="metrics">
             <view><text>{{displayTime}}</text><text>今日学习</text></view>
             <view><text>{{stats.learned}} / {{courseTotal}}</text><text>已学习课程词句</text></view>

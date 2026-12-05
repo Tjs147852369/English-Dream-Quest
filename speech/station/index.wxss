@@ -1,0 +1,37 @@
+.station{display:flex;flex-direction:column;box-sizing:border-box;width:100%;height:100vh;overflow:hidden;padding:var(--top) 0 var(--bottom);background:radial-gradient(ellipse at 76% 15%,#343f78,#142343 50%,#101b34 83%);color:#f4f7ff}
+.station-nav{display:flex;align-items:center;gap:11px;height:45px;margin:0 16px;flex-shrink:0;color:#d9eaff;font-size:13px}
+.station-back{height:40px;min-width:44px;border:1px solid #94caeb6f;border-radius:20px;background:#192e53;font-size:26px}
+.station-hero{position:relative;min-height:125px;display:flex;align-items:center;justify-content:flex-start;flex-shrink:0;margin:0 16px 8px;isolation:isolate}
+.star-orbit{position:absolute;right:1%;top:61%;width:109px;height:37px;transform:rotate(-13deg);border-radius:50%;border:1px solid #6fcbff60;background:radial-gradient(ellipse,#608ded58,transparent 72%);box-shadow:0 0 17px #618ffd6b;z-index:-1}
+.station-guide,.guide-art{position:absolute;right:0;top:-7px;width:126px;height:134px;pointer-events:none}
+.hero-copy{display:flex;flex-direction:column;gap:6px;padding-right:118px;text-shadow:0 1px 10px #171e44}
+.hero-copy view{font-weight:780;font-size:clamp(20px,6vw,32px);white-space:nowrap}
+.hero-copy text{color:#dce3f8;font-size:11px;line-height:1.5}.hero-copy .station-kicker{letter-spacing:.16em;color:#afe9fd;font-size:10px}
+.station-body{box-sizing:border-box;height:0;flex:1;width:100%;padding:0 16px 9px}
+.station-recommend{padding:13px 15px;margin-bottom:6px;border-radius:16px;background:#8a91ca39;border:1px solid #bacfff53;display:flex;flex-direction:column;gap:5px}
+.station-recommend text:first-child{font-size:13px;font-weight:730;color:#c8f2ff}.station-recommend text:last-child{font-size:13px;color:#f1eeff}
+.training-row{display:flex;align-items:center;gap:11px;text-align:left;width:100%;min-height:64px;border-bottom:1px solid #99b5db52;padding:7px 4px}
+.training-row image{width:29px;height:29px}.training-row view{flex:1;display:flex;flex-direction:column;gap:4px}.training-row view text:first-child{font-size:16px;font-weight:750}.training-row view text:last-child{font-size:12px;color:#ced9f5}
+.station-pressed{opacity:.74}.practice-note{display:block;color:#cbd9f2;font-size:12px;line-height:1.5;margin:4px 0}
+.lesson-step{display:flex;align-items:center;justify-content:space-between;color:#e6edff;font-size:13px;margin:1px 0 7px}
+.practice-sheet,.voice-card,.station-note{border:1px solid #aecaff65;border-radius:17px;background:#223658;padding:11px;margin:4px 0 9px}
+.english-line,.voice-english{display:block;font-size:21px;line-height:1.32;font-weight:760;color:#f7faff;margin:2px 0 7px}.chinese-line{display:block;color:#dce5ff;font-size:13px;margin-bottom:4px}
+.play-strip,.control-strip,.lesson-pagination{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.play-strip button,.control-strip button,.voice-header button,.reply-options button,.lesson-pagination button,.station-note button{min-height:42px;display:flex;justify-content:center;align-items:center;gap:5px;padding:6px 9px;border:1px solid #a6c8f17d;border-radius:12px;background:#456191;color:#fff;font-size:12px}
+.play-strip image{width:17px;height:17px}
+.control-strip button:first-child{background:linear-gradient(140deg,#9de5f4,#919fe3);color:#152a51;border-color:#e2f4ff}
+button[disabled]{opacity:.55;color:#e0e7f8;background:#3a4b6b}
+.voice-card{background:#1a3052;box-shadow:inset 0 0 18px #374c8a54}
+.voice-header{display:flex;align-items:center;gap:8px;margin:1px 0 7px}.voice-header image{width:27px;height:27px}.voice-header view{flex:1;display:flex;flex-direction:column;gap:3px}.voice-header view text:first-child{font-size:14px;font-weight:730}.voice-header view text:last-child{font-size:11px;color:#c6dfff}
+.voice-english{font-size:15px;color:#e7f7ff}.voice-Recording{border-color:#f3b2cf}.voice-Thinking{animation:pulse 1.8s ease-in-out infinite}
+.wave{display:flex;justify-content:center;gap:4px;align-items:center;height:24px}.wave view{width:4px;border-radius:8px;background:#83dfff;height:calc(4px + var(--level) * var(--k) * 20px)}
+.voice-Speaking .wave view{animation:pulse-wave .55s alternate infinite ease-in-out}.voice-Speaking .wave view:nth-child(2n){animation-delay:-.23s}
+@keyframes pulse{50%{box-shadow:inset 0 0 19px #81a9ed78}}@keyframes pulse-wave{50%{height:17px}}
+.still .voice-card,.still .wave view{animation:none}
+.station-feedback{display:block;font-size:13px;color:#f8dfa4;margin:7px 0}
+.scene-pickers{white-space:nowrap;margin:0 0 6px}.scene-pickers button{display:inline-block;padding:7px 9px;min-height:38px;border:1px solid #acc4f06b;border-radius:12px;margin-right:4px;font-size:12px}
+.scene-pickers button.on{background:#b6e5f4;color:#172c4f}
+.reply-options{display:flex;flex-direction:column;gap:5px;margin:7px 0;color:#e6eaff;font-size:13px}.reply-options button{width:100%;justify-content:flex-start;text-align:left}.reply-options .next-button{color:#1a315c;background:#b3dcea;justify-content:center}
+.lesson-pagination{justify-content:space-between}.lesson-pagination button{min-width:49px;height:41px}
+.story-frame{position:relative;width:100%;height:clamp(108px,21vh,177px);border-radius:12px;overflow:hidden;margin-bottom:8px}.story-frame image{width:100%;height:100%}.story-finder{position:absolute;bottom:7px;left:7px;border-radius:8px;background:#1c2a4bd9;padding:6px;font-size:12px}
+@media(max-height:640px){.station-hero{min-height:100px}.station-guide,.guide-art{width:95px;height:106px}.hero-copy{padding-right:93px}.star-orbit{width:82px}}

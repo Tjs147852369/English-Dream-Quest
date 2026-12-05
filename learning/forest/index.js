@@ -1,6 +1,7 @@
 const { environmentPage } = require('../../lib/environment-page')
 const progress = require('../../lib/progress')
 const audio = require('../../lib/audio')
+const {stations}=require('../../lib/lumi/home')
 const { byId } = require('../words')
 
 const lines = {
@@ -58,6 +59,8 @@ Page({
     audio.music('/learning/assets/forest/forest.mp3')
     this.followVoice(word,'/learning/assets/forest/'+word.id+'-action.mp3')
   },
+
+  trainWithLumi(){stations(wx,'animals','word',this.data.selected?.id)},
 
   lessons() { wx.navigateTo({ url:'/learning/planet/index' }) }
 })

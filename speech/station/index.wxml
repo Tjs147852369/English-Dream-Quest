@@ -1,0 +1,92 @@
+<view class="station {{reduced ? 'still' : ''}}" style="--top:{{top}}px;--bottom:{{bottom}}px">
+  <view class="station-nav">
+    <button class="station-back" bindtap="{{screen === 'hub' ? 'quit' : 'hub'}}" aria-label="返回">‹</button>
+    <text>{{topicName}}</text>
+  </view>
+  <view class="station-hero {{voice.phase === 'Thinking' ? 'thinking' : ''}}">
+    <view class="star-orbit"></view>
+    <image wx:if="{{!guide}}" class="guide-art" src="/assets/lumi-preview.png" mode="aspectFit" />
+    <canvas id="training-lumi" type="webgl" class="station-guide" />
+    <view class="hero-copy">
+      <text class="station-kicker">LUMI SPEAKING STUDIO</text>
+      <view>Lumi 英语训练舱</view>
+      <text>{{voice.busy ? voice.label : '和星光探险机器人一起开口练习'}}</text>
+    </view>
+  </view>
+  <scroll-view scroll-y enhanced class="station-body" show-scrollbar="{{false}}">
+    <view wx:if="{{!stationEnabled || limit}}" class="station-note">
+      <text>{{limit ? '今日学习时间到了。明天再来吧。' : '家长暂时关闭了英语口语训练。'}}</text>
+      <button bindtap="quit">返回探险</button>
+    </view>
+    <block wx:elif="{{screen === 'hub'}}">
+      <view class="station-recommend"><text>今天试一试</text><text>{{plan.task}}</text></view>
+      <button wx:for="{{modes}}" wx:key="id" class="training-row" data-id="{{item.id}}" bindtap="chooseMode" hover-class="station-pressed">
+        <image src="{{item.id === 'word' || item.id === 'sentence' ? '/assets/lumi/mic.svg' : '/assets/play.svg'}}" mode="aspectFit" />
+        <view><text>{{item.name}}</text><text>{{item.caption}}</text></view><text>›</text>
+      </button>
+      <text class="practice-note">离线自练可直接使用。录音与模拟互动由监护人设置。</text>
+    </block>
+    <block wx:elif="{{lesson}}">
+      <view class="lesson-step"><text>{{mode === 'word' ? '单词跟读' : mode === 'sentence' ? '句子跟读' : mode === 'dialogue' ? scenario.name : '月球种子'}}</text><text>{{indexLabel}}</text></view>
+      <scroll-view wx:if="{{mode==='dialogue'}}" class="scene-pickers" scroll-x>
+        <button wx:for="{{scenarios}}" wx:key="id" class="{{scenario.id===item.id ? 'on' : ''}}" data-id="{{item.id}}" bindtap="pickScenario">{{item.name}}</button>
+      </scroll-view>
+      <text wx:if="{{mode==='dialogue'}}" class="practice-note">{{scenario.goal}} · {{turn.total}} 轮</text>
+      <view class="practice-sheet">
+        <button wx:if="{{lesson.art}}" class="story-frame" bindtap="discover" aria-label="{{lesson.detail}}">
+          <image src="{{lesson.art}}" mode="aspectFill" />
+          <view class="story-finder">{{storyFound ? '已找到' : lesson.detail}}</view>
+        </button>
+        <text class="english-line">{{lesson.en}}</text>
+        <text wx:if="{{chinese}}" class="chinese-line">{{lesson.zh}}</text>
+        <view class="play-strip">
+          <button bindtap="hear"><image src="/assets/sound.svg" mode="aspectFit" />{{localPlaying ? '重听' : '听 Lumi 读'}}</button>
+          <button bindtap="slow">{{slow ? '慢速已开' : '慢速'}}</button>
+          <button wx:if="{{prefs.chinese > 0}}" bindtap="showChinese">{{chinese ? '隐藏中文' : '中文提示'}}</button>
+        </view>
+        <view class="play-strip sounds" wx:if="{{topic === 'letters' && lesson.id === 'cat'}}">
+          <button wx:for="{{phonemes}}" wx:key="id" data-phoneme="{{item.id}}" bindtap="hear">{{item.label}}</button>
+        </view>
+      </view>
+
+      <view class="reply-options" wx:if="{{mode === 'dialogue' && !ended}}">
+        <button wx:for="{{dialogChoices}}" wx:key="id" data-id="{{item.id}}" bindtap="chooseReply" hover-class="station-pressed">{{item.label}}</button>
+        <button wx:if="{{dialogReady}}" class="next-button" bindtap="nextTurn">{{turn.index+1===turn.total ? '完成对话' : '下一轮'}} ›</button>
+      </view>
+      <view class="reply-options" wx:if="{{mode === 'story' && storyQuestion && !ended}}">
+        <text>故事最后开出了什么？</text>
+        <button wx:for="{{storyChoices}}" wx:key="id" data-id="{{item.id}}" bindtap="chooseStory">{{item.name}}</button>
+      </view>
+
+      <view class="voice-card voice-{{voice.phase}}" aria-live="polite">
+        <view class="voice-header">
+          <image src="/assets/lumi/mic.svg" mode="aspectFit" />
+          <view><text>{{voice.label}}</text><text>{{voice.engine || '主动按键 · 录音需家长授权'}}</text></view>
+          <button wx:if="{{voice.busy || localPlaying}}" bindtap="voiceCancel">{{voice.recording ? '取消' : '中断'}}</button>
+        </view>
+        <view wx:if="{{voice.recording && voice.measured || voice.phase === 'Speaking'}}" class="wave">
+          <view style="--level:{{voice.loudness}};--k:.4"></view><view style="--level:{{voice.loudness}};--k:.76"></view><view style="--level:{{voice.loudness}};--k:1"></view><view style="--level:{{voice.loudness}};--k:.67"></view><view style="--level:{{voice.loudness}};--k:.43"></view>
+        </view>
+        <text wx:if="{{voice.en}}" class="voice-english">{{voice.en}}</text>
+        <text wx:if="{{voice.zh}}" class="practice-note">{{voice.zh}}</text>
+        <text wx:if="{{voice.sampleText}}" class="practice-note">样例文字 · {{voice.sampleText}}</text>
+        <text wx:if="{{voice.transcript}}" class="practice-note">识别文字 · {{voice.transcript}}</text>
+        <text wx:if="{{voice.assessment}}" class="practice-note">{{voice.assessment}}</text>
+        <text wx:if="{{voice.message}}" class="practice-note">{{voice.message}}</text>
+        <view class="control-strip">
+          <button wx:if="{{prefs.ai && !ended}}" bindtap="mic" disabled="{{voice.busy && !voice.recording}}">{{voice.recording ? '停止并继续' : voice.retry ? '重试录音' : '按键跟读'}}</button>
+          <button wx:if="{{prefs.ai && !ended}}" bindtap="simulate" disabled="{{voice.busy}}">模拟一轮</button>
+          <button wx:if="{{mode === 'word' || mode === 'sentence'}}" bindtap="finishReading" disabled="{{practiced || voice.busy}}">{{practiced ? '已自练' : '我读好了'}}</button>
+          <button wx:else bindtap="preset" disabled="{{voice.busy}}">离线示范</button>
+        </view>
+        <text wx:if="{{!prefs.ai}}" class="practice-note">家长中心可开启模拟语音。这里可以离线练习。</text>
+      </view>
+      <text wx:if="{{feedback}}" class="station-feedback" aria-live="polite">{{feedback}}</text>
+      <view wx:if="{{mode !== 'dialogue'}}" class="lesson-pagination">
+        <button data-delta="-1" bindtap="shift" disabled="{{pos===0}}" aria-label="上一条">‹</button>
+        <button wx:if="{{mode==='story' && pos+1===total && !ended}}" bindtap="question">回答问题</button>
+        <button data-delta="1" bindtap="shift" disabled="{{pos+1>=total}}" aria-label="下一条">›</button>
+      </view>
+    </block>
+  </scroll-view>
+</view>

@@ -1,6 +1,7 @@
 const { createScene } = require('../../lib/scene')
 const { worlds, phrases } = require('../../lib/worlds')
 const progress = require('../../lib/progress')
+const {mixin,lumiData}=require('../../lib/lumi/home')
 const { growth, catalog }=require('../../lib/growth')
 const audio = require('../../lib/audio')
 
@@ -15,7 +16,8 @@ const panels = {
   play: ['英语乐园', 'English Playground'],
   cabin: ['我的小屋', 'My Cabin'],
   stars: ['学习星星', 'My Stars'],
-  parents: ['家长中心', 'Parents']
+  parents: ['家长中心', 'Parents'],
+  privacy: ['隐私与数据', 'Privacy & Data']
 }
 const gestures = ['Greeting', 'Curious', 'Fly', 'Happy', 'Thinking', 'Listening', 'Survey', 'Shy', 'Surprise', 'Approach', 'Clap', 'Stretch', 'Inspect', 'Goodbye']
 const limits = [0, 5, 10, 15, 20, 30, 45, 60]
@@ -31,7 +33,9 @@ function position(touch) {
 }
 
 Page({
+  ...mixin(),
   data: {
+    ...lumiData,
     tabs, worlds, phrases, phrase: phrases[0], stars: 0, activeTab: 'home', panel: '', panelTitle: '', panelEnglish: '',
     target: null, flight: '', pausedAudio: false, sceneFailed: false, mapFailed: false, mapReady: false, settings: {},
     stats: {}, courseTotal:catalog.reduce((sum,topic)=>sum+topic.full,0), shop: [], cabinDecor: false, limitLabels: limits.map(value => value ? value + ' 分钟' : '不限时'),
@@ -57,6 +61,7 @@ Page({
 
   onHide() {
     this.visible = false
+    this.closeVoice()
     this.clearTuning()
     this.clearFlight()
     audio.stop()
@@ -89,6 +94,7 @@ Page({
     this.setData({ settings, stats, shop, stars: stats.stars, displayTime, cabinDecor: Boolean(equipped.cabin),
       qualityIndex: Math.max(0, qualityIds.indexOf(settings.quality)), limitIndex: Math.max(0, limits.indexOf(settings.limit)) })
     audio.configure(settings)
+    this.refreshLumi()
     if (this.scene) this.scene.configure(settings, equipped)
   },
 
@@ -107,8 +113,9 @@ Page({
     const navTop = (hasCapsule ? capsule.bottom : top + 35) + (height < 690 ? 9 : 17)
     const brandHeight = Math.min(106, width * .126 + 43)
     const dialogueTop = Math.max(navTop + brandHeight, height * .28)
-    const hitTop = dialogueTop + 62
-    const hitBottom = height - bottom - 173
+    const talking=this.data.voiceOpen
+    const hitTop = talking ? navTop+(height<690?73:88) : dialogueTop+62
+    const hitBottom = height-bottom-(talking?(height<690?305:333):(height<690?201:212))
     const span = Math.max(70, Math.min(hitBottom - hitTop, width * 1.04, 450))
     const origin = hitTop + (hitBottom - hitTop - span) * .48 + span * .615
     this.viewport = { width, height, density: info.pixelRatio, stage: { span, origin } }
@@ -210,11 +217,13 @@ Page({
 
   armSleep() {
     clearTimeout(this.sleepTimer)
+    if(this.data.voiceOpen)return
     if (!this.visible || this.data.panel || this.data.flight) return
     this.sleepTimer = setTimeout(() => { if (this.scene) this.scene.play('Sleep') }, 19000)
   },
 
   interact() {
+    if(this.data.voiceOpen)return
     if (this.data.flight) return
     this.clearTuning()
     audio.music()
@@ -273,6 +282,7 @@ Page({
   },
 
   startAdventure() {
+    this.closeVoice()
     if (this.data.flight || this.navigating) return
     this.clearTuning()
     this.resetTouch()
@@ -325,7 +335,9 @@ Page({
   goHome() { this.setPanel('home') },
 
   setPanel(id, keepVoice = false) {
+    this.closeVoice()
     const details = panels[id]
+    if(id==='parents')this.refreshMic()
     if (id !== 'home' && !details) return
     this.clearTuning()
     this.clearFlight()

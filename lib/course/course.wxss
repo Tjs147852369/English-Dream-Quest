@@ -66,3 +66,5 @@
 .still .bar view { transition:none; }
 
 .course-audio { min-height:38px; padding:0 7px; color:#e4dcf2; font-size:11px; white-space:nowrap; }
+
+.lumi-course { background:#7794bc49; color:#def4ff; border:1px solid #b5e1fa6b; }

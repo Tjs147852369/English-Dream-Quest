@@ -1,5 +1,6 @@
 const progress = require('../../lib/progress')
 const audio = require('../../lib/audio')
+const {stations}=require('../../lib/lumi/home')
 const { createScene } = require('../../lib/scene')
 const { words, byId } = require('../words')
 const { modes, shuffled, levelWords, choices, letterTiles } = require('../games')
@@ -157,6 +158,8 @@ Page({
     this.setData({ screen: 'hub', phase: '', feedback: '', animate: false })
     this.refresh()
   },
+
+  trainWithLumi(){stations(wx,'animals','word',this.data.word?.id)},
 
   visitForest() { wx.navigateTo({ url:'/learning/forest/index' }) },
 

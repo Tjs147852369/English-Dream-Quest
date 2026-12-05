@@ -147,6 +147,7 @@ test('all runtime packages stay below two megabytes of source and media', () => 
   }
   const all=manifest.subpackages.map(pkg=>size(path.join(root,pkg.root)))
   const main=['app.js','app.json','app.wxss','sitemap.json','assets','lib','pages'].reduce((sum,file)=>sum+size(path.join(root,file)),0)
-  assert.equal(all.length,8)
+  assert.equal(all.length,9)
+  assert(manifest.subpackages.some(pkg=>pkg.root==='speech'))
   assert([main,...all].every(value=>value<2_000_000))
 })

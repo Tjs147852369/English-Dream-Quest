@@ -1,6 +1,8 @@
 {
   "pages": [
-    "pages/dream/index"
+    "pages/dream/index",
+    "pages/play/index",
+    "pages/parents/index"
   ],
   "window": {
     "navigationStyle": "custom",
@@ -8,6 +10,7 @@
     "backgroundTextStyle": "light"
   },
   "style": "v2",
+  "usingComponents": { "close-button": "/components/close-button/index", "dream-nav": "/components/dream-nav/index" },
   "sitemapLocation": "sitemap.json",
   "subpackages": [
     {

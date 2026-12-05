@@ -4,7 +4,7 @@
   <canvas id="environment" type="webgl" class="forest-canvas" />
   <view class="grove-shade"></view>
   <view class="grove-nav">
-    <button bindtap="back" aria-label="返回">‹</button>
+    <close-button back="{{true}}" label="返回" bind:close="back" />
     <view class="grove-stars"><image src="/assets/star.svg" mode="aspectFit" />{{stars}}</view>
   </view>
   <view class="grove-title"><text>ANIMAL PLANET</text><view>溪光森林</view><text>点一只动物，听它的英文名字</text></view>

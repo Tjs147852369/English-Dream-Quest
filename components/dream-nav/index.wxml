@@ -1,0 +1,7 @@
+<view class="dock" role="tablist" aria-label="主导航">
+  <view wx:for="{{tabs}}" wx:key="id" class="item {{active === item.id ? 'selected' : ''}}" role="tab"
+    aria-label="{{item.label}}" aria-selected="{{active === item.id}}" data-id="{{item.id}}" hover-class="pressed" bindtap="pick">
+    <image class="item-icon" src="/assets/{{item.icon}}.svg" mode="aspectFit"/>
+    <text class="item-label">{{item.label}}</text>
+  </view>
+</view>

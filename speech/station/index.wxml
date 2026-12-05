@@ -1,6 +1,6 @@
 <view class="station {{reduced ? 'still' : ''}}" style="--top:{{top}}px;--bottom:{{bottom}}px">
   <view class="station-nav">
-    <button class="station-back" bindtap="{{screen === 'hub' ? 'quit' : 'hub'}}" aria-label="返回">‹</button>
+    <close-button back="{{true}}" label="返回" bind:close="{{screen === 'hub' ? 'quit' : 'hub'}}" />
     <text>{{topicName}}</text>
   </view>
   <view class="station-hero {{voice.phase === 'Thinking' ? 'thinking' : ''}}">

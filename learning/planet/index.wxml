@@ -1,7 +1,7 @@
 <view class="animal-world {{reduced ? 'still' : ''}}" style="--top:{{top}}px;--bottom:{{bottom}}px" bindtouchstart="markActive">
   <view class="canopy" aria-hidden="true"></view>
   <view class="masthead">
-    <button class="back" bindtap="back" aria-label="{{screen === 'hub' ? '返回宇宙地图' : '返回动物星球'}}">‹</button>
+    <close-button back="{{true}}" label="{{screen === 'hub' ? '返回宇宙地图' : '返回动物星球'}}" bind:close="back" />
     <view class="balance"><image src="/assets/star.svg" mode="aspectFit" />{{stars}}</view>
     <button class="audio-switch" bindtap="pauseAudio" aria-label="{{pausedAudio ? '继续所有音频' : '暂停所有音频'}}">{{pausedAudio ? '继续声音' : '暂停声音'}}</button>
   </view>

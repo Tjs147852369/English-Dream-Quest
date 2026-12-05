@@ -5,7 +5,7 @@
   <canvas id="environment" class="room-canvas" type="webgl" />
   <view class="room-shade"></view>
   <view class="room-nav">
-    <button bindtap="back" aria-label="返回">‹</button><view><image src="/assets/star.svg" mode="aspectFit" />{{stars}}</view>
+    <close-button back="{{true}}" label="返回" bind:close="back" /><view><image src="/assets/star.svg" mode="aspectFit" />{{stars}}</view>
   </view>
   <view class="room-title"><text>DREAM CABIN</text><view>梦境小屋</view></view>
   <button wx:for="{{spots}}" wx:key="id" class="hotspot" style="left:{{item.x}}%;top:{{item.y}}%" data-id="{{item.id}}" bindtap="furniture">{{item.label}}</button>
@@ -17,7 +17,7 @@
 
   <view wx:if="{{sheet}}" class="sheet-wrap">
     <view class="room-sheet">
-      <view class="room-sheet-title"><text>{{sheet === 'wardrobe' ? '装备与家具' : tab === 'book' ? collectionTitle + '图鉴' : '成长与图鉴'}}</text><button aria-label="关闭" bindtap="closeSheet">×</button></view>
+      <view class="room-sheet-title"><text>{{sheet === 'wardrobe' ? '装备与家具' : tab === 'book' ? collectionTitle + '图鉴' : '成长与图鉴'}}</text><close-button label="关闭小屋面板" bind:close="closeSheet" /></view>
       <scroll-view scroll-y class="sheet-body" enhanced>
         <block wx:if="{{sheet === 'wardrobe'}}">
           <view class="placement"><text>装饰摆放位置</text>

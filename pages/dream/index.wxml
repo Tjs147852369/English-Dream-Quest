@@ -42,7 +42,7 @@
     <view class="home-voice-head">
       <image src="/assets/lumi/mic.svg" mode="aspectFit" />
       <view><text>{{lumiVoice.label}}</text><text>{{lumiVoice.engine || '本机模拟 · 录音需监护人授权'}}</text></view>
-      <button bindtap="closeVoice" aria-label="关闭麦克风">×</button>
+      <close-button label="关闭麦克风" bind:close="closeVoice" />
     </view>
     <view wx:if="{{lumiVoice.recording && lumiVoice.measured || lumiVoice.phase === 'Speaking'}}" class="home-wave">
       <view style="--volume:{{lumiVoice.loudness}};--factor:.4"></view><view style="--volume:{{lumiVoice.loudness}};--factor:.75"></view><view style="--volume:{{lumiVoice.loudness}};--factor:1"></view><view style="--volume:{{lumiVoice.loudness}};--factor:.72"></view><view style="--volume:{{lumiVoice.loudness}};--factor:.42"></view>
@@ -74,18 +74,18 @@
     <view wx:if="{{mapReady}}" class="map-touch" bindtouchstart="mapStart" catchtouchmove="mapMove" bindtouchend="mapEnd" bindtouchcancel="mapCancel" aria-label="拖动宇宙地图或点击星球"></view>
     <view wx:else class="fallback-map" aria-label="简化宇宙地图">
       <button wx:for="{{worlds}}" wx:key="id" class="fallback-planet fallback-{{item.id}}" style="--hue:{{item.hue}}" data-id="{{item.id}}" bindtap="selectWorld">
-        <view class="planet-icon"></view><text>{{item.name}}</text>
+        <image class="planet-thumb" src="/assets/planets/{{item.id}}.png" mode="aspectFit" /><text>{{item.name}}</text>
       </button>
     </view>
     <view wx:if="{{!target}}" class="map-caption">{{mapReady ? '拖动星空，选择一颗星球' : (sceneFailed || mapFailed) ? '简化地图 · 轻触星球开始探索' : '正在打开宇宙地图'}}</view>
     <view wx:else class="planet-sheet">
-      <view class="planet-title"><view><text>{{target.english}}</text><view>{{target.name}}</view></view><button class="close-focus" aria-label="返回宇宙全景" bindtap="resetFocus">×</button></view>
+      <view class="planet-title"><view><text>{{target.english}}</text><view>{{target.name}}</view></view><close-button label="返回宇宙全景" bind:close="resetFocus" /></view>
       <view class="planet-description"><text>{{target.topic}}</text><text>{{target.unlocked ? '已学习 ' + target.learned + ' / ' + (target.count || 15) : '未开放'}}</text></view>
       <button wx:if="{{target.unlocked}}" class="panel-button visit" bindtap="enterPlanet">进入{{target.name}} <text>›</text></button>
     </view>
     <view class="orbital-nav" aria-label="快速选择星球">
       <button wx:for="{{worlds}}" wx:key="id" class="planet-chip {{target.id === item.id ? 'chosen' : ''}} {{item.unlocked ? 'available' : 'locked'}}" style="--hue:{{item.hue}}"
-        data-id="{{item.id}}" bindtap="selectWorld" aria-label="{{item.name}}{{item.unlocked ? '，已开放' : '，未开放'}}"><view class="planet-icon"><view wx:if="{{!item.unlocked}}" class="orbit-lock" aria-hidden="true"></view></view><text>{{item.name}}</text></button>
+        data-id="{{item.id}}" bindtap="selectWorld" aria-label="{{item.name}}{{item.unlocked ? '，已开放' : '，未开放'}}"><view class="thumb-wrap"><image class="planet-thumb" src="/assets/planets/{{item.id}}.png" mode="aspectFit" /><view wx:if="{{!item.unlocked}}" class="orbit-lock" aria-hidden="true"></view></view><text>{{item.name}}</text></button>
     </view>
   </view>
 
@@ -95,25 +95,14 @@
     <button class="skip-flight" bindtap="finishFlight">跳过 ›</button>
   </view>
 
-  <view class="panel-wrap {{panel === 'parents' ? 'parent-wrap' : ''}}" wx:if="{{panel && panel !== 'explore'}}">
+  <view class="panel-wrap" wx:if="{{panel && panel !== 'explore'}}">
     <view class="panel" aria-label="{{panelTitle}}">
       <view class="panel-header">
         <view><text class="panel-kicker">{{panelEnglish}}</text><view class="panel-title">{{panelTitle}}</view></view>
-        <button class="close" aria-label="关闭" bindtap="goHome">×</button>
+        <close-button bind:close="goHome" />
       </view>
       <scroll-view scroll-y class="panel-content" enhanced show-scrollbar="{{false}}">
-        <block wx:if="{{panel === 'play'}}">
-          <button class="panel-button" bindtap="openTraining">Lumi 英语训练舱 ›</button>
-          <button class="panel-button" bindtap="openAnimal">进入动物星球 · 学习与小游戏</button>
-          <button wx:if="{{stats.review > 0}}" class="panel-button secondary" bindtap="openReview">复习待练单词 · {{stats.review}} 个</button>
-          <button class="panel-button secondary" data-panel="explore" bindtap="openPanel">查看七大星球课程</button>
-          <view class="subheading">听 Lumi 说英语</view>
-          <button class="phrase-row" wx:for="{{phrases}}" wx:key="audio" data-index="{{index}}" bindtap="practice">
-            <image class="icon" src="/assets/sound.svg" mode="aspectFit" />
-            <view class="row-copy"><text>{{item.en}}</text><text>{{item.zh}}</text></view>
-          </button>
-        </block>
-        <block wx:elif="{{panel === 'cabin' || panel === 'stars'}}">
+        <block wx:if="{{panel === 'cabin' || panel === 'stars'}}">
           <view class="score {{cabinDecor ? 'decorated' : ''}}"><image src="/assets/star.svg" mode="aspectFit" />{{stars}} 颗星星</view>
           <view wx:if="{{panel === 'stars'}}" class="empty-note">听 Lumi 的英语短句、答对题目或完成关卡，就能收集星星。</view>
           <button wx:if="{{panel === 'stars'}}" class="panel-button" data-panel="play" bindtap="openPanel">前往英语乐园</button>
@@ -127,69 +116,10 @@
             </view>
           </block>
         </block>
-        <block wx:elif="{{panel === 'privacy'}}">
-          <view class="privacy-copy">
-            <text>本地学习数据</text><text>在本机保存课程、积分、装备、授权设置及按日汇总的练习次数。不会询问孩子的真实姓名、住址、学校、电话或照片。</text>
-            <text>麦克风与模拟交互</text><text>只有监护人确认且通过微信隐私及录音权限后，按下按钮才开始录音。模拟模式不会识别或上传录音，并在结束或取消后清理临时音频，不保存逐句交流内容。</text>
-            <text>家长的选择</text><text>可关闭 AI 或口语训练、撤回录音同意、管理系统权限，或在家长中心删除本机记录。当前没有启用第三方语音服务。</text>
-          </view>
-          <button class="panel-button secondary" bindtap="wxPrivacy">查看微信端隐私指引</button>
-          <button class="panel-button secondary" bindtap="openParentVoice">返回家长设置</button>
-        </block>
-        <block wx:elif="{{panel === 'parents'}}">
-          <view class="subheading">Lumi 智能伙伴</view>
-          <view class="setting"><view><text>AI 功能</text><text>当前仅支持标注的本机模拟</text></view><switch checked="{{lumiPrefs.ai}}" data-key="ai" bindchange="updateLumiSetting" color="#49CFFF" /></view>
-          <view class="setting"><view><text>英语口语训练</text><text>包含离线自练</text></view><switch checked="{{lumiPrefs.practice}}" data-key="practice" bindchange="updateLumiSetting" color="#49CFFF" /></view>
-          <view class="setting"><view><text>监护人录音授权</text><text>{{lumiPrefs.voiceConsent ? '本机模拟已同意' : '尚未同意 · 默认关闭'}}</text></view><button class="small-action" bindtap="consentVoice">{{lumiPrefs.voiceConsent ? '撤回同意' : '阅读并授权'}}</button></view>
-          <view class="setting"><view><text>麦克风权限</text><text>{{micPermission}}</text></view><button class="small-action" bindtap="openMicSettings">系统设置</button></view>
-          <view class="setting"><view><text>每日 AI 互动时长</text><text>今日使用 {{lumiStats.seconds}} 秒 · {{lumiStats.turns}} 轮</text></view><picker mode="selector" data-key="minutes" value="{{lumiMinuteIndex}}" range="{{lumiMinutes}}" bindchange="updateLumiSetting"><view class="picker-value">{{lumiMinutes[lumiMinuteIndex]}} ›</view></picker></view>
-          <view class="setting"><view><text>互动频率</text><text>互动额度每日恢复</text></view><picker mode="selector" data-key="frequency" value="{{lumiPrefs.frequency==='regular'?1:0}}" range="{{lumiFrequency}}" bindchange="updateLumiSetting"><view class="picker-value">{{lumiFrequency[lumiPrefs.frequency==='regular'?1:0]}} ›</view></picker></view>
-          <view class="setting"><view><text>英语语速</text></view><picker mode="selector" data-key="rate" value="{{lumiSpeedIndex}}" range="{{lumiSpeeds}}" bindchange="updateLumiSetting"><view class="picker-value">{{lumiSpeeds[lumiSpeedIndex]}} ›</view></picker></view>
-          <view class="setting"><view><text>中文辅助</text></view><picker mode="selector" data-key="chinese" value="{{lumiPrefs.chinese}}" range="{{lumiRatio}}" bindchange="updateLumiSetting"><view class="picker-value">{{lumiRatio[lumiPrefs.chinese]}} ›</view></picker></view>
-          <view class="empty-note">今日自练 {{lumiStats.practice}} 次 · 情景 {{lumiStats.dialogs}} 次 · 绘本 {{lumiStats.stories}} 次</view>
-          <view class="empty-note">今日模拟 {{lumiStats.mock}} 轮 · 离线回退 {{lumiStats.offline}} 轮 · 在线 {{lumiStats.online}} 轮。自练次数未作为发音测评。</view>
-          <view class="subheading">个性化复习</view>
-          <view class="empty-note">推荐 {{lumiPlan.planet}} · {{lumiPlan.task}}</view>
-          <view class="empty-note">{{lumiPlan.week}}</view>
-          <view wx:if="{{lumiPlan.hard.length}}" class="lumi-vocab"><text>先重听</text><text wx:for="{{lumiPlan.hard}}" wx:key="id">{{item.text}}</text></view>
-          <view wx:if="{{lumiPlan.recent.length}}" class="lumi-vocab"><text>最近练习</text><text wx:for="{{lumiPlan.recent}}" wx:key="id">{{item.text}}</text></view>
-          <view class="parent-data-buttons"><button class="small-action" bindtap="privacyLumi">隐私与数据说明</button><button class="small-action erase" bindtap="eraseLearning">删除本机记录</button></view>
-          <view class="subheading">课程学习记录</view>
-          <view class="metrics">
-            <view><text>{{displayTime}}</text><text>今日学习</text></view>
-            <view><text>{{stats.learned}} / {{courseTotal}}</text><text>已学习课程词句</text></view>
-            <view><text>{{stats.mastered}}</text><text>已掌握</text></view>
-            <view><text>{{stats.review}}</text><text>待复习</text></view>
-            <view><text>{{stats.levels}}</text><text>完成关卡</text></view>
-            <view><text>{{stats.accuracy}}</text><text>答题正确率</text></view>
-          </view>
-          <view class="subheading">近 7 天学习记录</view>
-          <view class="week" wx:for="{{stats.week}}" wx:key="id">
-            <text>{{item.label}}</text><text>{{item.minutes ? item.minutes + ' 分钟' : item.seconds ? '不足 1 分钟' : '0 分钟'}}</text><text>{{item.words}} 词 · {{item.stars}} 星</text>
-          </view>
-          <view class="empty-note">最近学习 {{stats.last}} · 已作答 {{stats.attempts}} 次</view>
-          <view class="subheading">学习与声音设置</view>
-          <view class="setting"><view><text>学习难度</text><text>年龄仅供参考，按孩子的能力调整</text></view><picker mode="selector" value="{{settings.difficulty - 1}}" range="{{difficulties}}" bindchange="changeDifficulty"><view class="picker-value">{{difficulties[settings.difficulty - 1]}} ›</view></picker></view>
-          <view class="setting"><view><text>每日学习时长</text><text>到时暂停课程与小游戏</text></view><picker mode="selector" value="{{limitIndex}}" range="{{limitLabels}}" bindchange="changeLimit"><view class="picker-value">{{limitLabels[limitIndex]}} ›</view></picker></view>
-          <view class="setting"><view><text>背景音乐</text><text>播放英语时自动降低音量</text></view><switch checked="{{settings.music}}" data-key="music" color="#49CFFF" bindchange="changeSwitch" /></view>
-          <view class="setting"><view><text>英语语音</text><text>Lumi 引导与动物单词发音</text></view><switch checked="{{settings.voice}}" data-key="voice" color="#49CFFF" bindchange="changeSwitch" /></view>
-          <view class="volume-setting"><text>声音音量 {{settings.volume * 100}}%</text><slider data-key="volume" value="{{settings.volume * 100}}" min="0" max="100" step="5" activeColor="#78cdef" block-size="20" bindchange="changeVolume" /></view>
-          <view class="volume-setting"><text>英语语音音量 {{settings.voiceVolume * 100}}%</text><slider data-key="voiceVolume" value="{{settings.voiceVolume * 100}}" min="0" max="100" step="5" activeColor="#78cdef" block-size="20" bindchange="changeVolume" /></view>
-          <view class="setting"><view><text>声音播放</text><text>同时控制音乐、语音与音效</text></view><button class="small-action" bindtap="pauseAudio">{{pausedAudio ? '继续' : '暂停'}}</button></view>
-          <view class="setting"><view><text>减少动态效果</text><text>缩短飞行，减少镜头和粒子运动</text></view><switch checked="{{settings.reduced}}" data-key="reduced" color="#49CFFF" bindchange="changeSwitch" /></view>
-          <view class="setting"><view><text>陀螺仪视差</text><text>轻轻倾斜手机，改变首页视角</text></view><switch checked="{{settings.motion}}" data-key="motion" color="#49CFFF" bindchange="changeSwitch" /></view>
-          <view class="setting"><view><text>3D 画质</text><text>调整分辨率、星粒子和帧率</text></view><picker mode="selector" value="{{qualityIndex}}" range="{{qualities}}" bindchange="changeQuality"><view class="picker-value">{{qualities[qualityIndex]}} ›</view></picker></view>
-        </block>
       </scroll-view>
     </view>
   </view>
 
-  <view wx:if="{{!flight}}" class="dock" role="tablist" aria-label="主导航">
-    <button wx:for="{{tabs}}" wx:key="id" class="tab {{activeTab === item.id ? 'selected' : ''}}" role="tab"
-      aria-selected="{{activeTab === item.id}}" data-panel="{{item.id}}" bindtap="openPanel">
-      <image class="tab-icon" src="{{item.icon}}" mode="aspectFit" />
-      <text>{{item.label}}</text>
-    </button>
-  </view>
+  <view wx:if="{{!flight}}" class="dock"><dream-nav active="{{activeTab}}" bind:pick="openPanel" /></view>
   </view>
 </view>

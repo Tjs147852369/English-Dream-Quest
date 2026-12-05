@@ -1,0 +1,40 @@
+<view class="play-screen {{reduced ? 'still' : ''}}" style="--top:{{top}}px;--safe:{{bottom}}px">
+  <view class="play-header">
+    <view><text>English Playground</text><view>英语乐园</view></view>
+    <close-button bind:close="close" />
+  </view>
+  <scroll-view class="play-scroll" scroll-y enhanced show-scrollbar="{{false}}" scroll-into-view="{{scrollTarget}}">
+    <view class="play-content">
+      <view class="lumi-welcome">
+        <image src="/assets/lumi-preview.png" mode="aspectFit"/>
+        <view><text>Let’s play!</text><text>和 Lumi 一起玩英语。</text></view>
+      </view>
+      <view class="play-grid">
+        <view class="play-tile training" role="button" hover-class="tile-pressed" bindtap="training">
+          <image mode="aspectFit" src="/assets/playground/training.png"/><text>Lumi 英语训练舱</text>
+        </view>
+        <view class="play-tile games" role="button" hover-class="tile-pressed" bindtap="games">
+          <image mode="aspectFit" src="/assets/playground/games.png"/><text>趣味小游戏</text>
+        </view>
+        <view class="play-tile planet" role="button" hover-class="tile-pressed" bindtap="map">
+          <image mode="aspectFit" src="/assets/playground/planets.png"/><text>梦境星球课程</text>
+        </view>
+        <view class="play-tile voice" role="button" hover-class="tile-pressed" bindtap="jumpToPhrases">
+          <image mode="aspectFit" src="/assets/playground/listen.png"/><text>听 Lumi 说英语</text>
+        </view>
+      </view>
+      <view id="phrases" class="phrase-title">听 Lumi 说英语</view>
+      <view class="phrase-list">
+        <view class="phrase-entry {{playing === index ? 'on' : ''}}" wx:for="{{phrases}}" wx:key="audio">
+          <view class="phrase-hit" role="button" aria-label="{{playing === index ? '停止' : '播放'}} {{item.en}}" data-index="{{index}}" bindtap="listen" hover-class="tile-pressed">
+            <view class="play-disc"><view class="{{playing === index ? 'stop-mark' : 'play-mark'}}"></view></view>
+            <view class="phrase-copy"><text>{{item.en}}</text><text>{{item.zh}}</text></view>
+          </view>
+          <view wx:if="{{playing === index}}" class="track"><view style="width:{{played}}%"></view></view>
+        </view>
+      </view>
+      <view wx:if="{{review}}" role="button" class="review" bindtap="review">复习待练单词 <text>›</text></view>
+    </view>
+  </scroll-view>
+  <view class="play-dock"><dream-nav active="play" bind:pick="nav" /></view>
+</view>

@@ -2,6 +2,7 @@ const { createScene } = require('../../lib/scene')
 const { worlds, phrases } = require('../../lib/worlds')
 const progress = require('../../lib/progress')
 const {mixin,lumiData}=require('../../lib/lumi/home')
+const {playPhrase}=require('../../lib/lumi/phrases')
 const { growth, catalog }=require('../../lib/growth')
 const audio = require('../../lib/audio')
 
@@ -13,11 +14,8 @@ const tabs = [
 ]
 const panels = {
   explore: ['星空探险', 'Dream Universe'],
-  play: ['英语乐园', 'English Playground'],
   cabin: ['我的小屋', 'My Cabin'],
   stars: ['学习星星', 'My Stars'],
-  parents: ['家长中心', 'Parents'],
-  privacy: ['隐私与数据', 'Privacy & Data']
 }
 const gestures = ['Greeting', 'Curious', 'Fly', 'Happy', 'Thinking', 'Listening', 'Survey', 'Shy', 'Surprise', 'Approach', 'Clap', 'Stretch', 'Inspect', 'Goodbye']
 const limits = [0, 5, 10, 15, 20, 30, 45, 60]
@@ -44,7 +42,7 @@ Page({
     sceneTop: 285, sceneBottom: 198, maskScene: false
   },
 
-  onLoad() { this.updateLayout() },
+  onLoad(options) { this.updateLayout(); if(options?.panel === 'explore')this.setPanel('explore') },
   onReady() { this.ready = true; this.retryScene() },
 
   onShow() {
@@ -275,40 +273,7 @@ Page({
     this.armSleep()
   },
 
-  playPhrase(index, reward = false) {
-    const phrase = phrases[index]
-    if (!phrase) return
-    if (reward && !progress.remaining(this.state)) {
-      wx.showToast({ title: '今日学习时间已用完', icon: 'none' })
-      return
-    }
-    if (this.data.pausedAudio) {
-      wx.showToast({ title: '可在家长中心继续播放声音', icon: 'none' })
-      return
-    }
-    let duration = 0
-    audio.music()
-    const playing = audio.speak(phrase.audio, {
-      play: seconds => {
-        duration = seconds || duration
-        if (this.scene) this.scene.play('Speaking', Math.max(1.15, seconds || 2))
-      },
-      end: () => {
-        if (this.scene) this.scene.play(reward ? 'Celebrate' : 'Idle')
-        if (reward) {
-          progress.addTime(this.state, Math.ceil(duration || 1))
-          const earned = progress.award(this.state, 'phrase:' + index)
-          this.save()
-          if (earned) {
-            audio.sound('star')
-            wx.showToast({ title: '收集了一颗星星！', icon: 'none' })
-          }
-        }
-      },
-      error: () => wx.showToast({ title: '语音暂时无法播放', icon: 'none' })
-    })
-    if (!playing && reward) wx.showToast({ title: '请先在家长中心开启语音或调高音量', icon: 'none' })
-  },
+  playPhrase,
 
   startAdventure() {
     this.closeVoice()
@@ -358,7 +323,7 @@ Page({
 
   openPanel(event) {
     if(this.data.flight || this.navigating)return
-    const id=event.currentTarget.dataset.panel
+    const id=event.detail?.id || event.currentTarget.dataset.panel
     if(id==='cabin'){this.openPlanetCourse({route:'cabin',id:'cabin'});return}
     this.setPanel(id)
   },
@@ -368,7 +333,12 @@ Page({
   setPanel(id, keepVoice = false) {
     this.closeVoice()
     const details = panels[id]
-    if(id==='parents')this.refreshMic()
+    if (id === 'parents' || id === 'play') {
+      if (this.navigating) return
+      this.navigating = true
+      wx.navigateTo({url:'/pages/'+id+'/index',complete:()=>{this.navigating=false}})
+      return
+    }
     if (id !== 'home' && !details) return
     this.clearTuning()
     this.clearFlight()
@@ -464,47 +434,5 @@ Page({
     this.save()
     if (!owned) audio.sound('star')
     if (this.scene) this.scene.play(item.slot === 'dance' && this.state.equipped.dance ? 'Dance' : 'Outfit')
-  },
-
-  changeSwitch(event) {
-    const key = event.currentTarget.dataset.key
-    if (!['voice','music','motion','reduced'].includes(key)) return
-    this.state.settings[key] = event.detail.value
-    this.save()
-    this.syncGyroscope()
-    if (key === 'music' && event.detail.value) audio.music()
-  },
-
-  pauseAudio() {
-    const pausedAudio = !this.data.pausedAudio
-    audio.pauseAll(pausedAudio)
-    this.setData({ pausedAudio })
-  },
-
-  changeVolume(event) {
-    const key = event.currentTarget.dataset.key === 'voiceVolume' ? 'voiceVolume' : 'volume'
-    this.state.settings[key] = Math.max(0, clamp(Number(event.detail.value) / 100, 1))
-    this.save()
-  },
-
-  changeDifficulty(event) {
-    const difficulty=Number(event.detail.value)+1
-    if(![1,2,3].includes(difficulty))return
-    this.state.settings.difficulty=difficulty
-    this.save()
-  },
-
-  changeQuality(event) {
-    const value = qualityIds[Number(event.detail.value)]
-    if (!value) return
-    this.state.settings.quality = value
-    this.save()
-  },
-
-  changeLimit(event) {
-    const value = limits[Number(event.detail.value)]
-    if (value === undefined) return
-    this.state.settings.limit = value
-    this.save()
   }
 })

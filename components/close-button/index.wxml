@@ -1,0 +1,5 @@
+<view class="hit" role="button" aria-label="{{label}}" hover-class="pressed" bindtap="dismiss">
+  <view class="disc" aria-hidden="true">
+    <view class="glyph {{back ? 'back' : 'cross'}}"></view>
+  </view>
+</view>

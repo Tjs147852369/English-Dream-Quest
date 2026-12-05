@@ -1,6 +1,6 @@
 <view class="course {{reduced ? 'still' : ''}}" style="--safe:{{bottom}}px;--nav:{{top}}px;--accent:{{course.accent}};--tone:{{course.tone}}" bindtouchstart="mark">
   <view class="course-nav">
-    <button class="course-back" bindtap="back" aria-label="返回">‹</button>
+    <close-button back="{{true}}" label="返回" bind:close="back" />
     <view class="course-stars"><image src="/assets/star.svg" mode="aspectFit" />{{stars}}</view>
     <button class="course-audio" bindtap="toggleAudio">{{pausedAudio ? '继续声音' : '暂停声音'}}</button>
   </view>

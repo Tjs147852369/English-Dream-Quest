@@ -1,0 +1,10 @@
+{
+  "pages": ["pages/dream/index"],
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundColor": "#101B38",
+    "backgroundTextStyle": "light"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

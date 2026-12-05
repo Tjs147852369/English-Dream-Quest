@@ -1,4 +1,5 @@
-<view class="dream {{settings.reduced ? 'still' : ''}} {{panel === 'explore' ? 'map-mode' : ''}}" style="--top: {{top}}px; --bottom: {{bottom}}px; --nav-top: {{navTop}}px; --capsule-space: {{capsuleSpace}}px; --dialogue-top: {{dialogueTop}}px; --lumi-top: {{hitTop}}px; --lumi-height: {{hitHeight}}px"
+<import src="../../lib/performance.wxml" />
+<view class="dream {{settings.reduced ? 'still' : ''}} {{panel === 'explore' ? 'map-mode' : ''}}" style="--perf-top:{{navTop}}px; --top: {{top}}px; --bottom: {{bottom}}px; --nav-top: {{navTop}}px; --capsule-space: {{capsuleSpace}}px; --dialogue-top: {{dialogueTop}}px; --lumi-top: {{hitTop}}px; --lumi-height: {{hitHeight}}px"
   bindtouchstart="trackTouch" bindtouchmove="trackTouch" bindtouchend="resetTouch" bindtouchcancel="resetTouch">
   <image class="dream-sky" src="{{panel === 'explore' ? '/assets/dream-map-sky.jpg' : '/assets/dream-home-sky.jpg'}}" mode="scaleToFill" aria-hidden="true" />
   <view class="scene-backdrop {{maskScene ? 'scene-hidden' : ''}}" style="top:{{sceneTop}}px;bottom:{{sceneBottom}}px">
@@ -19,7 +20,7 @@
 
   <view class="brand" wx:if="{{panel !== 'explore'}}">
     <view class="brand-flourish" aria-hidden="true"><view></view><text>✦</text><view></view></view>
-    <view class="brand-title">英语梦游记</view>
+    <view class="brand-title" bindlongpress="togglePerformance">英语梦游记</view>
     <view class="brand-subtitle">English Dream Quest</view>
   </view>
 
@@ -70,12 +71,15 @@
   </view>
 
   <view wx:if="{{panel === 'explore'}}" class="universe">
-    <view class="map-title"><text>Dream Universe</text><view>星空探险</view></view>
+    <view class="map-title" bindlongpress="togglePerformance"><text>Dream Universe</text><view>星空探险</view></view>
     <view wx:if="{{mapReady}}" class="map-touch" bindtouchstart="mapStart" catchtouchmove="mapMove" bindtouchend="mapEnd" bindtouchcancel="mapCancel" aria-label="拖动宇宙地图或点击星球"></view>
     <view wx:else class="fallback-map" aria-label="简化宇宙地图">
       <button wx:for="{{worlds}}" wx:key="id" class="fallback-planet fallback-{{item.id}}" style="--hue:{{item.hue}}" data-id="{{item.id}}" bindtap="selectWorld">
         <image class="planet-thumb" src="/assets/planets/{{item.id}}.png" mode="aspectFit" /><text>{{item.name}}</text>
       </button>
+    </view>
+    <view wx:if="{{mapReady && !target}}" class="map-reset" role="button" aria-label="恢复地图视角" bindtap="resetMapView" hover-class="pressed">
+      <image src="/assets/recenter.svg" mode="aspectFit" />
     </view>
     <view wx:if="{{!target}}" class="map-caption">{{mapReady ? '拖动星空，选择一颗星球' : (sceneFailed || mapFailed) ? '简化地图 · 轻触星球开始探索' : '正在打开宇宙地图'}}</view>
     <view wx:else class="planet-sheet">
@@ -122,4 +126,5 @@
 
   <view wx:if="{{!flight}}" class="dock"><dream-nav active="{{activeTab}}" bind:pick="openPanel" /></view>
   </view>
+  <template is="performance" data="{{lines:perfReadout}}" />
 </view>

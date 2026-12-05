@@ -1,0 +1,2 @@
+.performance-readout{position:absolute;top:calc(var(--perf-top) + 72px);right:12px;max-width:86%;padding:7px 10px;z-index:25;border-radius:9px;background:#071328e8;color:#dcedff;border:1px solid #aec9f64d;font-size:10px;line-height:1.6;pointer-events:none;font-family:monospace}
+.performance-readout text{display:block}

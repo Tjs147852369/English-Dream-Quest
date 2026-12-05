@@ -1,3 +1,4 @@
+@import "../../lib/performance.wxss";
 .dream {
   height: 100vh;
   width: 100%;
@@ -252,3 +253,7 @@
 @keyframes mic-wave{50%{height:16px}}@keyframes mic-pulse{100%{box-shadow:0 0 17px #75c3ff8c}}
 .home-guardian{min-height:33px;font-size:11px;color:#cbe4ff;margin-top:3px}
 .parent-data-buttons .erase{color:#f2c9d2}.lumi-vocab text{font-size:11px;border-radius:11px;background:#7792c039;padding:4px 7px}
+
+.map-title,.brand-title{pointer-events:auto}
+.map-reset{position:absolute;top:calc(var(--nav-top) + 16px);right:15px;z-index:5;display:flex;align-items:center;justify-content:center;width:44px;height:44px;pointer-events:auto}
+.map-reset image{width:18px;height:18px;padding:7px;background:#334c743e;border-radius:50%;border:1px solid #9ec6fd43}

@@ -5,6 +5,7 @@ const {mixin,lumiData}=require('../../lib/lumi/home')
 const {playPhrase}=require('../../lib/lumi/phrases')
 const { growth, catalog }=require('../../lib/growth')
 const audio = require('../../lib/audio')
+const {performancePage}=require('../../lib/performance-page')
 
 const tabs = [
   { id: 'home', label: '梦境首页', icon: '/assets/home.svg' },
@@ -32,6 +33,7 @@ function position(touch) {
 
 Page({
   ...mixin(),
+  ...performancePage(),
   data: {
     ...lumiData,
     tabs, worlds, phrases, phrase: phrases[0], stars: 0, activeTab: 'home', panel: '', panelTitle: '', panelEnglish: '',
@@ -63,6 +65,7 @@ Page({
 
   onHide() {
     this.visible = false
+    this.stopPerformance()
     this.closeVoice()
     this.clearTuning()
     this.clearFlight()
@@ -129,7 +132,7 @@ Page({
     const {width, height, density, hitTop, hitBottom, navTop, bottom} = this.viewport
     const {panel, target, flight, voiceOpen, sceneFailed} = this.data
     const span = Math.max(28, Math.min((hitBottom - hitTop) * .86, width * 1.04, 450))
-    const origin = hitTop + Math.max(0, hitBottom - hitTop - span) * .48 + span * .54
+    const origin = hitTop + Math.max(0, hitBottom - hitTop - span) * .48 + span * .568
     const map = panel === 'explore'
     const sceneTop = Math.round(map ? navTop + 69 : flight ? navTop + 12 : hitTop)
     const sceneBottom = Math.round(bottom + (flight ? 107 : map ? (target ? 265 : 157) : voiceOpen ? (height < 690 ? 304 : 331) : 200))
@@ -214,31 +217,31 @@ Page({
   sceneEnd(event) { if (this.data.panel === 'explore') this.mapEnd(event) },
 
   mapStart(event) {
-    if (this.data.flight) return
-    this.mapTouch = position(event.touches[0])
-    this.mapMoved = false
+    if (this.data.flight || !this.scene) return
+    this.scene.startOrbit((event.touches || []).slice(0,2).map(position).filter(Boolean), Date.now())
   },
 
   mapMove(event) {
-    const next = position(event.touches[0]), previous = this.mapTouch
-    if (this.data.flight || !this.scene || !previous || !next) return
-    const dx = next.x - previous.x, dy = next.y - previous.y
-    if (!this.mapMoved && Math.hypot(dx, dy) < 6) return
-    if (!this.mapMoved && this.data.target) this.resetFocus()
-    this.mapMoved = true
-    this.mapTouch = next
-    this.scene.orbit(dx, dy)
+    if (this.data.flight || !this.scene) return
+    this.scene.moveOrbit((event.touches || []).slice(0,2).map(position).filter(Boolean), Date.now(),
+      () => { if (this.data.target) this.resetFocus() })
   },
 
   mapEnd(event) {
-    if (!this.data.flight && this.scene && this.mapTouch && !this.mapMoved) {
-      const point = position(event.changedTouches[0])
+    if (this.data.flight || !this.scene) return
+    if (this.scene.endOrbit(event.touches?.length || 0, Date.now())) {
+      const point = position(event.changedTouches?.[0])
       if (point) this.selectPlanet(this.scene.pick(point.x, point.y))
     }
-    this.mapCancel()
   },
 
-  mapCancel() { this.mapTouch = null; this.mapMoved = false },
+  mapCancel() { this.scene?.cancelOrbit() },
+  resetMapView() {
+    if (this.data.flight) return
+    if (this.data.target) this.resetFocus()
+    this.scene?.resetOrbit()
+  },
+
 
   clearTuning() { clearTimeout(this.sleepTimer); clearTimeout(this.gestureTimer) },
 

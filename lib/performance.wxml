@@ -1,0 +1,5 @@
+<template name="performance">
+  <view wx:if="{{lines.length}}" class="performance-readout" aria-hidden="true">
+    <text wx:for="{{lines}}" wx:key="*this">{{item}}</text>
+  </view>
+</template>

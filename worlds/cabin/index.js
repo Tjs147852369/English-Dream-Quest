@@ -2,6 +2,8 @@ const { environmentPage }=require('../../lib/environment-page')
 const {growth,roomItems}=require('../../lib/growth')
 const progress=require('../../lib/progress')
 const audio=require('../../lib/audio')
+const {performancePage}=require('../../lib/performance-page')
+const {roomLayout}=require('./layout')
 const ambience='/worlds/cabin/assets/ambience.mp3'
 const base=environmentPage('cabin')
 const store=[...progress.items,...roomItems]
@@ -14,17 +16,48 @@ const actions={
 
 Page({
   ...base,
+  ...performancePage(),
   data:{top:33,bottom:12,drawing:false,reduced:false,stars:0,sheet:'',tab:'prizes',message:'',
     lampOn:true,layout:'left',store:[],growth:{planets:[],missions:[]},collection:[],collectionTitle:'',
-    spots:[{id:'window',label:'看星星',x:51,y:36},{id:'bed',label:'充电床',x:76,y:64},
-      {id:'lamp',label:'星星灯',x:21,y:65},{id:'lumi',label:'向 Lumi 挥手',x:49,y:76}]
+    roomFrame:{w:330,h:338,y:180},spots:[],roomIconRoot:'/worlds/cabin/assets/',
+    tools:[{id:'wardrobe',label:'换装'},{id:'furniture',label:'家具'},{id:'book',label:'图鉴'},{id:'wall',label:'成就'}],
+    sheetTitles:{wardrobe:'Lumi 换装',furniture:'小屋家具',book:'星球图鉴',wall:'探索成就'}
   },
 
-  refreshEnvironment(){
+  onLoad(){
+    base.onLoad.call(this)
+    this.onResize()
+  },
+
+  onResize(){
+    const info=wx.getWindowInfo?wx.getWindowInfo():wx.getSystemInfoSync()
+    const frame=roomLayout(info.windowWidth,info.windowHeight,this.data.top,this.data.bottom)
+    this.roomFrame=frame
+    this.density=info.pixelRatio
+    this.setData({roomFrame:frame,spots:frame.spots})
+    if (this.scene) this.scene.resize(frame.w,frame.h,this.density,{origin:frame.h*.63,span:frame.h*.93})
+  },
+
+  onHide(){
+    this.stopPerformance()
+    base.onHide.call(this)
+  },
+
+  tapRoom(event){
+    if (event.target.dataset.id) return
+    const x=event.detail.x, y=event.detail.y, frame=this.roomFrame
+    if (!frame || !Number.isFinite(x) || !Number.isFinite(y)) return
+    if (this.scene?.pickLumi(x-frame.x,y-frame.y)) this.interact('lumi')
+  },
+
+  tapLumi(){ this.interact('lumi') },
+
+  refreshEnvironment(sheet=this.data.sheet){
     base.refreshEnvironment.call(this)
     const {owned,equipped}=this.state
+    const group=sheet==='furniture'?[...roomItems,progress.items.find(item=>item.id==='cabin')]:progress.items.filter(item=>item.id!=='cabin')
     this.setData({growth:growth(this.state),lampOn:this.state.room?.lampOn!==false,layout:this.state.room?.layout || 'left',
-      store:store.map(item=>({...item,owned:!!owned[item.id],active:equipped[item.slot]===item.id}))})
+      store:group.map(item=>({...item,owned:!!owned[item.id],active:equipped[item.slot]===item.id}))})
     this.updateRoom()
   },
 
@@ -32,30 +65,34 @@ Page({
     if(this.scene) this.scene.decorate(this.state.room||{})
   },
 
-  furniture(event){
-    const id=event.currentTarget.dataset.id, activity=actions[id]
-    if(!activity)return
+  furniture(event){ this.interact(event.currentTarget.dataset.id) },
+
+  interact(id){
+    const activity=actions[id]
+    if (!activity) return
     audio.music(ambience)
     audio.sound('select')
-    if(id==='lamp') {
+    if (id==='lamp') {
       this.state.room={...this.state.room,lampOn:!this.data.lampOn}
       progress.save(this.state)
       this.refreshEnvironment()
     }
-    if(id==='lumi')audio.speak('/assets/hello.wav')
-    if(this.scene) {
-      this.scene.approachFurniture(id)
-      this.scene.play(activity.action)
-    }
+    if (id==='lumi') audio.speak('/assets/hello.wav')
+    if (id==='window') audio.speak('/assets/stars.wav')
+    const floor=this.roomFrame?.spots.find(spot=>spot.id===id)?.floor
+    this.scene?.approachFurniture(id,floor,activity.action)
     this.setData({message:activity.message})
   },
 
   showSheet(event) {
     const sheet=event.currentTarget.dataset.id
-    if(!['wardrobe','wall'].includes(sheet))return
-    this.setData({sheet,tab:'prizes',collection:[],collectionTitle:''})
+    if(!['wardrobe','furniture','book','wall'].includes(sheet))return
+    this.setData({sheet,tab:sheet==='book'?'catalog':'prizes',collection:[],collectionTitle:''})
+    this.refreshEnvironment(sheet)
     audio.music(ambience)
   },
+
+  bookBack() { this.setData({tab:this.data.sheet==='book'?'catalog':'prizes',collectionTitle:'',collection:[]}) },
 
   closeSheet(){this.setData({sheet:'',collection:[],collectionTitle:''})},
 

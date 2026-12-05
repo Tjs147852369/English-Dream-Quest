@@ -1,10 +1,20 @@
 {
-  "pages": ["pages/dream/index"],
+  "pages": [
+    "pages/dream/index"
+  ],
   "window": {
     "navigationStyle": "custom",
     "backgroundColor": "#101B38",
     "backgroundTextStyle": "light"
   },
   "style": "v2",
-  "sitemapLocation": "sitemap.json"
+  "sitemapLocation": "sitemap.json",
+  "subpackages": [
+    {
+      "root": "learning",
+      "pages": [
+        "planet/index"
+      ]
+    }
+  ]
 }

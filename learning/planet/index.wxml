@@ -1,0 +1,114 @@
+<view class="animal-world {{reduced ? 'still' : ''}}" style="--top:{{top}}px;--bottom:{{bottom}}px" bindtouchstart="markActive">
+  <view class="canopy" aria-hidden="true"></view>
+  <view class="masthead">
+    <button class="back" bindtap="back" aria-label="{{screen === 'hub' ? '返回宇宙地图' : '返回动物星球'}}">‹</button>
+    <view class="balance"><image src="/assets/star.svg" mode="aspectFit" />{{stars}}</view>
+    <button class="audio-switch" bindtap="pauseAudio" aria-label="{{pausedAudio ? '继续所有音频' : '暂停所有音频'}}">{{pausedAudio ? '继续声音' : '暂停声音'}}</button>
+  </view>
+  <view class="intro">
+    <view class="place"><text>Animal Planet</text><view>{{screen === 'game' ? mode.name : screen === 'lesson' ? '认识动物' : '动物星球'}}</view></view>
+    <view class="guide" aria-label="Lumi">
+      <image wx:if="{{!guideReady}}" class="guide-fallback" src="/assets/lumi-preview.png" mode="aspectFit" />
+      <canvas type="webgl" id="guide-lumi" />
+    </view>
+  </view>
+
+  <scroll-view scroll-y class="body" enhanced show-scrollbar="{{false}}">
+    <view wx:if="{{limit}}" class="pause-card">
+      <view class="summary-title">今天的探险先到这里</view>
+      <text>今日学习时长已达到家长设置的上限。明天再和 Lumi 一起出发吧。</text>
+      <button class="primary" bindtap="back">返回</button>
+    </view>
+    <block wx:elif="{{screen === 'hub'}}">
+      <view class="welcome">
+        <image class="welcome-art" src="/learning/assets/animals/rabbit.jpg" mode="aspectFill" />
+        <view class="welcome-copy"><text>已学习 {{stats.learned}} / 15</text><view>今天想认识谁？</view>
+          <button class="primary" bindtap="openLesson">认识 15 种动物 <text>›</text></button>
+        </view>
+      </view>
+      <button wx:if="{{reviewIds.length}}" class="review" bindtap="startReview"><text>复习 {{reviewIds.length}} 个单词</text><text>›</text></button>
+      <view class="activity-heading">选择一项任务</view>
+      <view class="activities">
+        <button wx:for="{{modes}}" wx:key="id" class="activity" data-mode="{{item.id}}" bindtap="startGame" hover-class="pressed">
+          <text class="activity-icon">{{item.icon}}</text><view><text>{{item.name}}</text><text wx:if="{{item.advanced}}">进阶 · 自选</text></view><text class="chevron">›</text>
+        </button>
+      </view>
+    </block>
+
+    <block wx:elif="{{screen === 'lesson'}}">
+      <view class="lesson">
+        <button class="portrait-animal {{animate ? 'animal-hop' : ''}}" data-kind="word" bindtap="teach" aria-label="播放 {{word.en}}">
+          <image src="{{word.image}}" mode="aspectFit" />
+          <view class="sound-label"><image src="/assets/sound.svg" mode="aspectFit" />听发音</view>
+        </button>
+        <view class="word-display"><text>{{word.en}}</text><text>{{word.zh}}</text></view>
+        <button class="example" data-kind="line" bindtap="teach" aria-label="播放两个英文例句">
+          <image src="/assets/sound.svg" mode="aspectFit" /><view><text>{{word.first}}</text><text>{{word.second}}</text></view>
+        </button>
+      </view>
+      <view class="paging">
+        <button data-offset="-1" bindtap="shiftLesson" disabled="{{wordIndex === 0}}" aria-label="上一个单词">‹</button>
+        <text>{{wordIndex + 1}} / {{words.length}}</text>
+        <button data-offset="1" bindtap="shiftLesson" disabled="{{wordIndex === words.length - 1}}" aria-label="下一个单词">›</button>
+      </view>
+      <scroll-view scroll-x class="word-track" scroll-into-view="word-{{wordIndex}}">
+        <button wx:for="{{words}}" wx:key="id" id="word-{{index}}" class="{{index === wordIndex ? 'current' : ''}} {{known[item.id] ? 'known' : ''}}" aria-label="{{item.en}}{{known[item.id] ? '，已学习' : ''}}" data-index="{{index}}" bindtap="pickLesson">{{item.en}}</button>
+      </scroll-view>
+    </block>
+
+    <block wx:elif="{{screen === 'game'}}">
+      <view class="game-meta"><text>{{runningLevel}} 关</text><text>{{phase === 'complete' ? total : mode.id === 'match' ? step : step + 1}} / {{total}}</text></view>
+      <view class="progress-track"><view style="width:{{(phase === 'complete' ? total : phase === 'correct' && mode.id !== 'match' ? step+1 : step) / total * 100}}%"></view></view>
+      <view wx:if="{{phase === 'complete'}}" class="summary-card">
+        <image src="/assets/star.svg" mode="aspectFit" />
+        <view class="summary-title">{{mode.id === 'rescue' ? '动物都安全了！' : mode.id === 'spell' ? '飞船修好了！' : '任务完成！'}}</view>
+        <text>答对 {{cleared}} 题 · 正确 / 作答 {{scoreText}}</text>
+        <text>本次收集 {{reward}} 颗星星</text>
+        <button class="primary" bindtap="hub">返回动物星球</button>
+      </view>
+      <block wx:else>
+        <view class="rule">{{mode.rule}}</view>
+
+        <block wx:if="{{mode.id === 'listen' || mode.id === 'rescue'}}">
+          <button class="prompt" bindtap="prompt"><image src="/assets/sound.svg" mode="aspectFit" />{{mode.id === 'rescue' ? '听救援指令' : '听单词'}}</button>
+          <button class="hint-toggle" bindtap="showHint">{{help ? '收起文字提示' : '看文字提示'}}</button>
+          <view wx:if="{{help || !voice || pausedAudio}}" class="sentence">{{mode.id === 'rescue' ? gameWord.rescue : gameWord.en}}</view>
+          <view class="picture-grid {{options.length === 3 ? 'three' : ''}}">
+            <button wx:for="{{options}}" wx:key="id" class="answer {{phase === 'correct' && gameWord.id === item.id ? 'correct animal-hop' : ''}} {{retryId === item.id ? 'retry' : ''}}"
+              data-id="{{item.id}}" bindtap="chooseAnswer" aria-label="{{item.zh}}">
+              <image src="{{item.image}}" mode="aspectFill" /><text>{{item.zh}}</text>
+            </button>
+          </view>
+        </block>
+
+        <view wx:elif="{{mode.id === 'match'}}" class="matching">
+          <view class="match-words">
+            <button wx:for="{{targets}}" wx:key="id" class="word-tile {{selected === item.id ? 'chosen' : ''}} {{paired[item.id] ? 'paired' : ''}}"
+              data-id="{{item.id}}" data-label="{{item.en}}" bindtap="selectMatch" bindtouchstart="dragStart" catchtouchmove="dragMove"
+              bindtouchend="dragEnd" bindtouchcancel="clearDrag">{{item.en}}</button>
+          </view>
+          <view class="match-pictures">
+            <button wx:for="{{pictures}}" wx:key="id" class="match-target {{paired[item.id] ? 'paired' : ''}} {{retryId === item.id ? 'retry' : ''}}"
+              data-id="{{item.id}}" bindtap="matchPicture" aria-label="{{item.zh}}">
+              <image src="{{item.image}}" mode="aspectFill" /><text>{{item.zh}}</text>
+            </button>
+          </view>
+        </view>
+
+        <block wx:elif="{{mode.id === 'spell'}}">
+          <button class="spell-animal" bindtap="prompt" aria-label="播放动物单词"><image src="{{gameWord.image}}" mode="aspectFill" /><text>听单词 · {{gameWord.zh}}</text></button>
+          <view class="letter-drop" aria-label="飞船字母槽">
+            <view wx:for="{{slots}}" wx:key="position" class="{{item.letter ? 'filled' : ''}}">{{item.letter}}</view>
+          </view>
+          <view class="tray">
+            <button wx:for="{{tray}}" wx:key="index" class="letter {{item.used ? 'spent' : ''}} {{retryId == item.index ? 'retry' : ''}}" data-index="{{item.index}}" data-label="{{item.letter}}"
+              bindtap="chooseLetter" bindtouchstart="dragStart" catchtouchmove="dragMove" bindtouchend="dragEnd" bindtouchcancel="clearDrag">{{item.letter}}</button>
+          </view>
+        </block>
+        <view class="feedback" aria-live="polite">{{feedback}}</view>
+        <button wx:if="{{phase === 'correct'}}" class="primary next" bindtap="next">{{step + 1 === total ? '完成任务' : '继续探险'}} <text>›</text></button>
+      </block>
+    </block>
+  </scroll-view>
+  <view wx:if="{{drag}}" class="drag-ghost" style="left:{{drag.x}}px;top:{{drag.y}}px">{{drag.label}}</view>
+</view>

@@ -1,4 +1,4 @@
-<view class="dream" style="--top: {{top}}px; --bottom: {{bottom}}px; --nav-top: {{navTop}}px; --capsule-space: {{capsuleSpace}}px; --dialogue-top: {{dialogueTop}}px; --lumi-top: {{hitTop}}px; --lumi-height: {{hitHeight}}px"
+<view class="dream {{settings.reduced ? 'still' : ''}} {{panel === 'explore' ? 'map-mode' : ''}}" style="--top: {{top}}px; --bottom: {{bottom}}px; --nav-top: {{navTop}}px; --capsule-space: {{capsuleSpace}}px; --dialogue-top: {{dialogueTop}}px; --lumi-top: {{hitTop}}px; --lumi-height: {{hitHeight}}px"
   bindtouchstart="trackTouch" bindtouchmove="trackTouch" bindtouchend="resetTouch" bindtouchcancel="resetTouch">
   <canvas id="dream-scene" class="scene" type="webgl" aria-hidden="true"></canvas>
   <view class="shade" aria-hidden="true"></view>
@@ -12,13 +12,13 @@
     </button>
   </view>
 
-  <view class="brand">
+  <view class="brand" wx:if="{{panel !== 'explore'}}">
     <view class="brand-flourish" aria-hidden="true"><view></view><text>✦</text><view></view></view>
     <view class="brand-title">英语梦游记</view>
     <view class="brand-subtitle">English Dream Quest</view>
   </view>
 
-  <view class="encounter" wx:if="{{!panel}}">
+  <view class="encounter" wx:if="{{!panel && !flight}}">
     <button class="dialogue" bindtap="speak" aria-label="播放 {{phrase.en}}" hover-class="pressed">
       <view class="portrait"><image class="icon" src="/assets/sound.svg" mode="aspectFit" /></view>
       <view class="dialogue-copy">
@@ -26,11 +26,11 @@
         <text class="dialogue-zh">{{phrase.zh}}</text>
       </view>
     </button>
-    <button wx:if="{{!sceneFailed}}" class="lumi-touch" bindtap="interact" aria-label="和 Lumi 互动" hover-class="none"></button>
-    <button wx:else class="scene-status" bindtap="retryScene">重新载入 3D 场景</button>
+    <button class="lumi-touch" bindtap="interact" aria-label="和 Lumi 互动" hover-class="none"></button>
+    <view wx:if="{{sceneFailed}}" class="fallback-lumi"><image src="/assets/lumi-preview.png" mode="aspectFit" /><button class="scene-status" bindtap="retryScene">重新载入 3D</button></view>
   </view>
 
-  <view class="launch" wx:if="{{!panel}}">
+  <view class="launch" wx:if="{{!panel && !flight}}">
     <button class="start" bindtap="startAdventure" hover-class="pressed">
       <view class="start-orbit" aria-hidden="true"></view>
       <image class="start-star" src="/assets/star.svg" mode="aspectFit" />
@@ -39,44 +39,92 @@
     </button>
   </view>
 
-  <view class="panel-wrap" wx:if="{{panel}}">
+  <view wx:if="{{panel === 'explore'}}" class="universe">
+    <view class="map-title"><text>Dream Universe</text><view>星空探险</view></view>
+    <view wx:if="{{mapReady}}" class="map-touch" bindtouchstart="mapStart" catchtouchmove="mapMove" bindtouchend="mapEnd" bindtouchcancel="mapCancel" aria-label="拖动宇宙地图或点击星球"></view>
+    <view wx:else class="fallback-map" aria-label="简化宇宙地图">
+      <button wx:for="{{worlds}}" wx:key="id" class="fallback-planet fallback-{{item.id}}" style="--hue:{{item.hue}}" data-id="{{item.id}}" bindtap="selectWorld">
+        <view class="planet-icon"></view><text>{{item.name}}</text>
+      </button>
+    </view>
+    <view wx:if="{{!target}}" class="map-caption">{{mapReady ? '拖动星空，选择一颗星球' : (sceneFailed || mapFailed) ? '简化地图 · 轻触星球开始探索' : '正在打开宇宙地图'}}</view>
+    <view wx:else class="planet-sheet">
+      <view class="planet-title"><view><text>{{target.english}}</text><view>{{target.name}}</view></view><button class="close-focus" aria-label="返回宇宙全景" bindtap="resetFocus">×</button></view>
+      <view class="planet-description"><text>{{target.topic}}</text><text>{{target.unlocked ? '已学习 ' + stats.learned + ' / 15' : '未开放'}}</text></view>
+      <button wx:if="{{target.unlocked}}" class="panel-button visit" bindtap="enterPlanet">进入动物星球 <text>›</text></button>
+    </view>
+    <view class="orbital-nav" aria-label="快速选择星球">
+      <button wx:for="{{worlds}}" wx:key="id" class="planet-chip {{target.id === item.id ? 'chosen' : ''}} {{item.unlocked ? 'available' : 'locked'}}" style="--hue:{{item.hue}}"
+        data-id="{{item.id}}" bindtap="selectWorld" aria-label="{{item.name}}{{item.unlocked ? '，已开放' : '，未开放'}}"><view class="planet-icon"><view wx:if="{{!item.unlocked}}" class="orbit-lock" aria-hidden="true"></view></view><text>{{item.name}}</text></button>
+    </view>
+  </view>
+
+  <view wx:if="{{flight}}" class="flight-overlay">
+    <view class="flight-status"><text>{{flight === 'launch' ? 'LET’S GO!' : 'ANIMAL PLANET'}}</text>
+      <view>{{flight === 'launch' ? 'Lumi 正在启航' : '正在靠近动物星球'}}</view></view>
+    <button class="skip-flight" bindtap="finishFlight">跳过 ›</button>
+  </view>
+
+  <view class="panel-wrap {{panel === 'parents' ? 'parent-wrap' : ''}}" wx:if="{{panel && panel !== 'explore'}}">
     <view class="panel" aria-label="{{panelTitle}}">
       <view class="panel-header">
         <view><text class="panel-kicker">{{panelEnglish}}</text><view class="panel-title">{{panelTitle}}</view></view>
         <button class="close" aria-label="关闭" bindtap="goHome">×</button>
       </view>
       <scroll-view scroll-y class="panel-content" enhanced show-scrollbar="{{false}}">
-        <block wx:if="{{panel === 'explore'}}">
-          <button class="planet-row" wx:for="{{worlds}}" wx:key="id" data-id="{{item.id}}" bindtap="selectWorld">
-            <view class="planet-icon" style="--hue: {{item.hue}}"></view>
-            <view class="row-copy"><text>{{item.name}}</text><text>{{item.english}} · {{item.topic}}</text></view>
-            <text class="row-meta">待开放</text>
-          </button>
-        </block>
-        <block wx:elif="{{panel === 'world'}}">
-          <view class="empty-note">{{world.topic}}课程待开放。</view>
-          <button class="panel-button" data-panel="explore" bindtap="openPanel">返回星球地图</button>
-        </block>
-        <block wx:elif="{{panel === 'play'}}">
+        <block wx:if="{{panel === 'play'}}">
+          <button class="panel-button" bindtap="openAnimal">进入动物星球 · 学习与小游戏</button>
+          <button wx:if="{{stats.review > 0}}" class="panel-button secondary" bindtap="openReview">复习待练单词 · {{stats.review}} 个</button>
+          <view class="subheading">听 Lumi 说英语</view>
           <button class="phrase-row" wx:for="{{phrases}}" wx:key="audio" data-index="{{index}}" bindtap="practice">
             <image class="icon" src="/assets/sound.svg" mode="aspectFit" />
             <view class="row-copy"><text>{{item.en}}</text><text>{{item.zh}}</text></view>
           </button>
         </block>
         <block wx:elif="{{panel === 'cabin' || panel === 'stars'}}">
-          <view class="score"><image src="/assets/star.svg" mode="aspectFit" />{{stars}} 颗星星</view>
-          <view class="empty-note">在英语乐园听完一句英语，就能收集一颗星星。</view>
-          <button class="panel-button" data-panel="play" bindtap="openPanel">前往英语乐园</button>
+          <view class="score {{cabinDecor ? 'decorated' : ''}}"><image src="/assets/star.svg" mode="aspectFit" />{{stars}} 颗星星</view>
+          <view wx:if="{{panel === 'stars'}}" class="empty-note">听 Lumi 的英语短句、答对题目或完成关卡，就能收集星星。</view>
+          <button wx:if="{{panel === 'stars'}}" class="panel-button" data-panel="play" bindtap="openPanel">前往英语乐园</button>
+          <button wx:if="{{panel === 'stars'}}" class="panel-button secondary" data-panel="cabin" bindtap="openPanel">前往小屋兑换</button>
+          <block wx:if="{{panel === 'cabin'}}">
+            <view class="subheading">{{cabinDecor ? '小屋星灯已点亮' : '用学习星星装扮 Lumi 和小屋'}}</view>
+            <view wx:for="{{shop}}" wx:key="id" class="shop-line">
+              <view class="swatch" style="background:{{item.tone}}"></view>
+              <view class="row-copy"><text>{{item.name}}</text><text>{{item.active ? '已装备' : item.owned ? '已兑换' : item.cost + ' 颗星星'}}</text></view>
+              <button class="small-action" data-id="{{item.id}}" bindtap="trade">{{item.active ? '卸下' : item.owned ? '装备' : '兑换'}}</button>
+            </view>
+          </block>
         </block>
         <block wx:elif="{{panel === 'parents'}}">
-          <view class="setting"><view><text>英语语音</text><text>播放 Lumi 的英语短句</text></view><switch checked="{{voice}}" color="#49CFFF" bindchange="toggleVoice" /></view>
-          <view class="setting"><view><text>陀螺仪视差</text><text>轻轻倾斜手机，改变观察角度</text></view><switch checked="{{motion}}" color="#49CFFF" bindchange="toggleMotion" /></view>
+          <view class="metrics">
+            <view><text>{{displayTime}}</text><text>今日学习</text></view>
+            <view><text>{{stats.learned}} / 15</text><text>已学习单词</text></view>
+            <view><text>{{stats.mastered}}</text><text>已掌握</text></view>
+            <view><text>{{stats.review}}</text><text>待复习</text></view>
+            <view><text>{{stats.levels}}</text><text>完成关卡</text></view>
+            <view><text>{{stats.accuracy}}</text><text>答题正确率</text></view>
+          </view>
+          <view class="subheading">近 7 天学习记录</view>
+          <view class="week" wx:for="{{stats.week}}" wx:key="id">
+            <text>{{item.label}}</text><text>{{item.minutes ? item.minutes + ' 分钟' : item.seconds ? '不足 1 分钟' : '0 分钟'}}</text><text>{{item.words}} 词 · {{item.stars}} 星</text>
+          </view>
+          <view class="empty-note">最近学习 {{stats.last}} · 已作答 {{stats.attempts}} 次</view>
+          <view class="subheading">学习与声音设置</view>
+          <view class="setting"><view><text>每日学习时长</text><text>到时暂停课程与小游戏</text></view><picker mode="selector" value="{{limitIndex}}" range="{{limitLabels}}" bindchange="changeLimit"><view class="picker-value">{{limitLabels[limitIndex]}} ›</view></picker></view>
+          <view class="setting"><view><text>背景音乐</text><text>播放英语时自动降低音量</text></view><switch checked="{{settings.music}}" data-key="music" color="#49CFFF" bindchange="changeSwitch" /></view>
+          <view class="setting"><view><text>英语语音</text><text>Lumi 引导与动物单词发音</text></view><switch checked="{{settings.voice}}" data-key="voice" color="#49CFFF" bindchange="changeSwitch" /></view>
+          <view class="volume-setting"><text>声音音量 {{settings.volume * 100}}%</text><slider data-key="volume" value="{{settings.volume * 100}}" min="0" max="100" step="5" activeColor="#78cdef" block-size="20" bindchange="changeVolume" /></view>
+          <view class="volume-setting"><text>英语语音音量 {{settings.voiceVolume * 100}}%</text><slider data-key="voiceVolume" value="{{settings.voiceVolume * 100}}" min="0" max="100" step="5" activeColor="#78cdef" block-size="20" bindchange="changeVolume" /></view>
+          <view class="setting"><view><text>声音播放</text><text>同时控制音乐、语音与音效</text></view><button class="small-action" bindtap="pauseAudio">{{pausedAudio ? '继续' : '暂停'}}</button></view>
+          <view class="setting"><view><text>减少动态效果</text><text>缩短飞行，减少镜头和粒子运动</text></view><switch checked="{{settings.reduced}}" data-key="reduced" color="#49CFFF" bindchange="changeSwitch" /></view>
+          <view class="setting"><view><text>陀螺仪视差</text><text>轻轻倾斜手机，改变首页视角</text></view><switch checked="{{settings.motion}}" data-key="motion" color="#49CFFF" bindchange="changeSwitch" /></view>
+          <view class="setting"><view><text>3D 画质</text><text>调整分辨率、星粒子和帧率</text></view><picker mode="selector" value="{{qualityIndex}}" range="{{qualities}}" bindchange="changeQuality"><view class="picker-value">{{qualities[qualityIndex]}} ›</view></picker></view>
         </block>
       </scroll-view>
     </view>
   </view>
 
-  <view class="dock" role="tablist" aria-label="主导航">
+  <view wx:if="{{!flight}}" class="dock" role="tablist" aria-label="主导航">
     <button wx:for="{{tabs}}" wx:key="id" class="tab {{activeTab === item.id ? 'selected' : ''}}" role="tab"
       aria-selected="{{activeTab === item.id}}" data-panel="{{item.id}}" bindtap="openPanel">
       <image class="tab-icon" src="{{item.icon}}" mode="aspectFit" />

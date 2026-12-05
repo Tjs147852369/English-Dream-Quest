@@ -1,5 +1,7 @@
 const { createScene } = require('../../lib/scene')
 const { worlds, phrases } = require('../../lib/worlds')
+const progress = require('../../lib/progress')
+const audio = require('../../lib/audio')
 
 const tabs = [
   { id: 'home', label: '梦境首页', icon: '/assets/home.svg' },
@@ -7,51 +9,47 @@ const tabs = [
   { id: 'play', label: '英语乐园', icon: '/assets/play.svg' },
   { id: 'cabin', label: '我的小屋', icon: '/assets/cabin.svg' }
 ]
-
 const panels = {
-  explore: ['星空探险', 'Star Map'],
+  explore: ['星空探险', 'Dream Universe'],
   play: ['英语乐园', 'English Playground'],
   cabin: ['我的小屋', 'My Cabin'],
   stars: ['学习星星', 'My Stars'],
   parents: ['家长中心', 'Parents']
 }
+const gestures = ['Greeting', 'Curious', 'Fly', 'Happy', 'Thinking', 'Listening', 'Survey', 'Shy', 'Surprise', 'Approach']
+const limits = [0, 5, 10, 15, 20, 30, 45, 60]
+const qualityIds = ['low', 'medium', 'high']
 
-const gestures = ['Greeting', 'Curious', 'Fly', 'Happy', 'Thinking', 'Listening']
-const settingsKey = 'english-dream-quest:v1'
+function clamp(value, limit = 1) { return Math.max(-limit, Math.min(limit, value)) }
 
-function safeRead() {
-  try { return wx.getStorageSync(settingsKey) || {} } catch (_) { return {} }
-}
-
-function clamp(value, limit = 1) {
-  return Math.max(-limit, Math.min(limit, value))
+function position(touch) {
+  if (!touch) return null
+  const x = typeof touch.clientX === 'number' ? touch.clientX : touch.pageX
+  const y = typeof touch.clientY === 'number' ? touch.clientY : touch.pageY
+  return Number.isFinite(x) && Number.isFinite(y) ? { x, y } : null
 }
 
 Page({
   data: {
-    tabs, worlds, phrases, phrase: phrases[0], stars: 0, activeTab: 'home',
-    panel: '', panelTitle: '', panelEnglish: '', world: null,
-    voice: true, motion: true, sceneFailed: false,
-    top: 26, bottom: 0, navTop: 77, capsuleSpace: 104,
-    dialogueTop: 224, hitTop: 285, hitHeight: 283
+    tabs, worlds, phrases, phrase: phrases[0], stars: 0, activeTab: 'home', panel: '', panelTitle: '', panelEnglish: '',
+    target: null, flight: '', pausedAudio: false, sceneFailed: false, mapFailed: false, mapReady: false, settings: {},
+    stats: {}, shop: [], cabinDecor: false, limitLabels: limits.map(value => value ? value + ' 分钟' : '不限时'),
+    qualities: ['低', '中', '高'], limitIndex: 4, qualityIndex: 1,
+    top: 26, bottom: 0, navTop: 77, capsuleSpace: 104, dialogueTop: 224, hitTop: 285, hitHeight: 283
   },
 
-  onLoad() {
-    const saved = safeRead()
-    this.collected = new Set(Array.isArray(saved.collected)
-      ? saved.collected.filter(index => Number.isInteger(index) && phrases[index]) : [])
-    this.setData({ stars: this.collected.size, voice: saved.voice !== false, motion: saved.motion !== false })
-    this.updateLayout()
-  },
-
-  onReady() {
-    this.ready = true
-    this.retryScene()
-  },
+  onLoad() { this.updateLayout() },
+  onReady() { this.ready = true; this.retryScene() },
 
   onShow() {
     this.visible = true
-    if (this.scene) this.scene.resume()
+    this.setData({ pausedAudio: false })
+    this.state = progress.load()
+    this.refresh()
+    if (this.scene) {
+      if (this.data.panel === 'explore') this.openMap()
+      this.scene.resume()
+    }
     this.syncGyroscope()
     this.armSleep()
   },
@@ -59,19 +57,41 @@ Page({
   onHide() {
     this.visible = false
     this.clearTuning()
-    this.stopAudio()
-    if (this.scene) this.scene.pause()
+    this.clearFlight()
+    audio.stop()
+    if (this.scene) {
+      this.scene.pause()
+      this.scene.home()
+    }
+    this.isMap = false
+    if (this.data.mapReady) this.setData({ mapReady: false })
     this.syncGyroscope()
   },
 
   onUnload() {
-    this.onHide()
+    if (this.visible) this.onHide()
     this.ready = false
     if (this.scene) this.scene.dispose()
     this.scene = null
   },
 
   onResize() { this.updateLayout() },
+
+  refresh() {
+    const { settings, equipped, owned } = this.state
+    const stats = progress.summary(this.state)
+    const displayTime = stats.minutes ? stats.minutes + ' 分钟' : stats.seconds ? '不足 1 分钟' : '0 分钟'
+    const shop = progress.items.map(item => ({ ...item, owned: Boolean(owned[item.id]), active: equipped[item.slot] === item.id }))
+    this.setData({ settings, stats, shop, stars: stats.stars, displayTime, cabinDecor: Boolean(equipped.cabin),
+      qualityIndex: Math.max(0, qualityIds.indexOf(settings.quality)), limitIndex: Math.max(0, limits.indexOf(settings.limit)) })
+    audio.configure(settings)
+    if (this.scene) this.scene.configure(settings, equipped)
+  },
+
+  save() {
+    if (!progress.save(this.state)) wx.showToast({ title: '本机空间不足，进度暂时无法保存', icon: 'none' })
+    this.refresh()
+  },
 
   updateLayout() {
     const info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()
@@ -81,17 +101,15 @@ Page({
     const top = hasCapsule ? capsule.top : (info.statusBarHeight || 20) + 5
     const bottom = Math.max(0, info.safeArea ? info.screenHeight - info.safeArea.bottom : 0)
     const navTop = (hasCapsule ? capsule.bottom : top + 35) + (height < 690 ? 9 : 17)
-    const brandHeight = Math.min(109, width * .126 + 44)
-    const dialogueTop = Math.max(navTop + brandHeight, height * .284)
-    const hitTop = dialogueTop + 61
-    const hitBottom = height - bottom - 174
-    const span = Math.max(70, Math.min(hitBottom - hitTop, width * 1.02, 450))
+    const brandHeight = Math.min(106, width * .126 + 43)
+    const dialogueTop = Math.max(navTop + brandHeight, height * .28)
+    const hitTop = dialogueTop + 62
+    const hitBottom = height - bottom - 173
+    const span = Math.max(70, Math.min(hitBottom - hitTop, width * 1.04, 450))
     const origin = hitTop + (hitBottom - hitTop - span) * .48 + span * .615
     this.viewport = { width, height, density: info.pixelRatio, stage: { span, origin } }
-    this.setData({
-      top, bottom, navTop, capsuleSpace: hasCapsule ? width - capsule.left + 10 : 18,
-      dialogueTop, hitTop, hitHeight: Math.max(58, hitBottom - hitTop)
-    })
+    this.setData({ top, bottom, navTop, capsuleSpace: hasCapsule ? width - capsule.left + 10 : 18,
+      dialogueTop, hitTop, hitHeight: Math.max(58, hitBottom - hitTop) })
     if (this.scene) this.scene.resize(width, height, info.pixelRatio, { span, origin })
   },
 
@@ -103,12 +121,14 @@ Page({
       if (!this.ready) return
       try {
         const canvas = result && result[0] && result[0].node
-        if (!canvas) throw new Error('Canvas unavailable')
+        if (!canvas || !canvas.requestAnimationFrame) throw new Error('WebGL canvas unavailable')
         const { width, height, density, stage } = this.viewport
         this.scene = createScene(canvas)
+        this.scene.configure(this.state.settings, this.state.equipped)
         this.scene.resize(width, height, density, stage)
         if (this.visible) this.scene.resume()
         this.setData({ sceneFailed: false })
+        if (this.data.panel === 'explore') this.openMap()
         this.syncGyroscope()
       } catch (error) {
         console.warn('Dream scene:', error)
@@ -120,7 +140,9 @@ Page({
   },
 
   syncGyroscope() {
-    const enabled = this.visible && this.scene && this.data.motion && wx.startGyroscope && wx.onGyroscopeChange
+    const settings = this.state && this.state.settings
+    const enabled = this.visible && this.scene && !this.data.panel && settings.motion && !settings.reduced &&
+      wx.startGyroscope && wx.onGyroscopeChange && wx.offGyroscopeChange
     if (enabled && !this.gyro) {
       const reading = [0, 0]
       const handler = ({ x, y }) => {
@@ -132,57 +154,76 @@ Page({
       this.gyro = handler
       wx.onGyroscopeChange(handler)
       wx.startGyroscope({ interval: 'ui', fail: () => this.stopGyroscope(handler) })
-    } else if (!enabled && this.gyro) {
-      this.stopGyroscope(this.gyro)
-    }
+    } else if (!enabled && this.gyro) this.stopGyroscope(this.gyro)
   },
 
   stopGyroscope(handler) {
     if (this.gyro !== handler) return
     this.gyro = null
-    if (wx.offGyroscopeChange) wx.offGyroscopeChange(handler)
+    wx.offGyroscopeChange(handler)
     if (wx.stopGyroscope) wx.stopGyroscope()
     if (this.scene) this.scene.tilt(0, 0)
   },
 
   trackTouch(event) {
-    const touch = event.touches[0]
-    if (!touch || !this.scene || this.data.panel) return
+    if (!this.scene || this.data.panel || this.data.flight) return
+    const point = position(event.touches[0])
+    if (!point) return
     const { width, height } = this.viewport
-    const x = typeof touch.clientX === 'number' ? touch.clientX : touch.pageX
-    const y = typeof touch.clientY === 'number' ? touch.clientY : touch.pageY
-    if (Number.isFinite(x) && Number.isFinite(y)) {
-      this.scene.touch(clamp(x / width * 2 - 1), clamp(1 - y / height * 2))
-    }
+    this.scene.touch(clamp(point.x / width * 2 - 1), clamp(1 - point.y / height * 2))
   },
 
   resetTouch() { if (this.scene) this.scene.touch(0, 0) },
 
-  clearTuning() {
-    clearTimeout(this.sleepTimer)
-    clearTimeout(this.gestureTimer)
+  mapStart(event) {
+    if (this.data.flight) return
+    this.mapTouch = position(event.touches[0])
+    this.mapMoved = false
   },
+
+  mapMove(event) {
+    const next = position(event.touches[0]), previous = this.mapTouch
+    if (this.data.flight || !this.scene || !previous || !next) return
+    const dx = next.x - previous.x, dy = next.y - previous.y
+    if (!this.mapMoved && Math.hypot(dx, dy) < 6) return
+    if (!this.mapMoved && this.data.target) this.resetFocus()
+    this.mapMoved = true
+    this.mapTouch = next
+    this.scene.orbit(dx, dy)
+  },
+
+  mapEnd(event) {
+    if (!this.data.flight && this.scene && this.mapTouch && !this.mapMoved) {
+      const point = position(event.changedTouches[0])
+      if (point) this.selectPlanet(this.scene.pick(point.x, point.y))
+    }
+    this.mapCancel()
+  },
+
+  mapCancel() { this.mapTouch = null; this.mapMoved = false },
+
+  clearTuning() { clearTimeout(this.sleepTimer); clearTimeout(this.gestureTimer) },
 
   armSleep() {
     clearTimeout(this.sleepTimer)
-    if (!this.visible || this.data.panel) return
-    this.sleepTimer = setTimeout(() => {
-      if (this.scene) this.scene.play('Sleep')
-    }, 19000)
+    if (!this.visible || this.data.panel || this.data.flight) return
+    this.sleepTimer = setTimeout(() => { if (this.scene) this.scene.play('Sleep') }, 19000)
   },
 
   interact() {
-    if (!this.scene) return
+    if (this.data.flight) return
     this.clearTuning()
-    this.stopAudio()
-    const choices = gestures.filter(gesture => gesture !== this.lastGesture)
-    const gesture = this.lastGesture ? choices[Math.floor(Math.random() * choices.length)] : 'Greeting'
+    audio.music()
+    audio.stopVoice()
+    const choices = this.state.equipped.dance ? [...gestures,'Dance'] : gestures
+    const shuffled = choices.filter(gesture => gesture !== this.lastGesture)
+    const gesture = this.lastGesture ? shuffled[Math.floor(Math.random() * shuffled.length)] : 'Greeting'
     this.lastGesture = gesture
     const phrase = this.greetingIndex || 0
     this.greetingIndex = (phrase + 1) % phrases.length
     this.setData({ phrase: phrases[phrase] })
-    this.scene.play(gesture)
-    if (this.data.voice) this.gestureTimer = setTimeout(() => this.playPhrase(phrase), 1650)
+    if (this.scene) this.scene.play(gesture)
+    if (this.state.settings.voice) this.gestureTimer = setTimeout(() => this.playPhrase(phrase), 1300)
     this.armSleep()
   },
 
@@ -195,93 +236,197 @@ Page({
   playPhrase(index, reward = false) {
     const phrase = phrases[index]
     if (!phrase) return
-    this.stopAudio()
-    if (!this.data.voice) {
-      if (reward) wx.showToast({ title: '请先在家长中心开启语音', icon: 'none' })
+    if (reward && !progress.remaining(this.state)) {
+      wx.showToast({ title: '今日学习时间已用完', icon: 'none' })
       return
     }
-    const audio = wx.createInnerAudioContext()
-    this.audio = audio
-    audio.src = phrase.audio
-    audio.onPlay(() => {
-      if (this.audio === audio && this.scene) this.scene.play('Speaking', Math.max(1.25, audio.duration || 2))
+    if (this.data.pausedAudio) {
+      wx.showToast({ title: '可在家长中心继续播放声音', icon: 'none' })
+      return
+    }
+    let duration = 0
+    audio.music()
+    const playing = audio.speak(phrase.audio, {
+      play: seconds => {
+        duration = seconds || duration
+        if (this.scene) this.scene.play('Speaking', Math.max(1.15, seconds || 2))
+      },
+      end: () => {
+        if (this.scene) this.scene.play(reward ? 'Celebrate' : 'Idle')
+        if (reward) {
+          progress.addTime(this.state, Math.ceil(duration || 1))
+          const earned = progress.award(this.state, 'phrase:' + index)
+          this.save()
+          if (earned) {
+            audio.sound('star')
+            wx.showToast({ title: '收集了一颗星星！', icon: 'none' })
+          }
+        }
+      },
+      error: () => wx.showToast({ title: '语音暂时无法播放', icon: 'none' })
     })
-    audio.onEnded(() => {
-      if (this.audio !== audio) return
-      this.stopAudio()
-      if (this.scene) this.scene.play(reward ? 'Celebrate' : 'Idle')
-      if (reward && !this.collected.has(index)) {
-        this.collected.add(index)
-        this.setData({ stars: this.collected.size })
-        this.save()
-        wx.showToast({ title: '收集了一颗星星！', icon: 'none' })
-      }
-    })
-    audio.onError(() => {
-      if (this.audio !== audio) return
-      this.stopAudio()
-      wx.showToast({ title: '语音暂时无法播放', icon: 'none' })
-    })
-    audio.play()
-  },
-
-  stopAudio() {
-    if (!this.audio) return
-    const audio = this.audio
-    this.audio = null
-    audio.destroy()
+    if (!playing && reward) wx.showToast({ title: '请先在家长中心开启语音或调高音量', icon: 'none' })
   },
 
   startAdventure() {
-    this.setPanel('explore')
-    this.playPhrase(2)
+    if (this.data.flight || this.navigating) return
+    this.clearTuning()
+    this.resetTouch()
+    this.setData({ flight: 'launch' })
+    audio.music()
+    audio.sound('flight')
+    audio.speak('/assets/go.wav')
+    if (this.scene) this.scene.launch()
+    const duration = this.state.settings.reduced || !this.scene ? 310 : 2030
+    this.flightTimer = setTimeout(() => this.finishFlight(), duration)
   },
 
-  openPanel(event) { this.setPanel(event.currentTarget.dataset.panel) },
+  clearFlight() {
+    clearTimeout(this.flightTimer)
+    if (this.data.flight) this.setData({ flight: '' })
+  },
+
+  finishFlight() {
+    const flight = this.data.flight
+    this.clearFlight()
+    if (flight === 'launch') {
+      this.setPanel('explore', true)
+    } else if (flight === 'landing') {
+      this.openLearning(false, true)
+    }
+  },
+
+  openMap() {
+    if (this.isMap || !this.scene) return
+    try {
+      this.scene.map()
+      this.isMap = true
+      if (this.data.target) this.scene.focus(this.data.target.id)
+      this.setData({ mapFailed: false, mapReady: true })
+    } catch (error) {
+      console.warn('Dream map:', error)
+      this.setData({ mapFailed: true, mapReady: false })
+    }
+  },
+
+  openPanel(event) {
+    if (!this.data.flight && !this.navigating) this.setPanel(event.currentTarget.dataset.panel)
+  },
+
   goHome() { this.setPanel('home') },
 
-  setPanel(id, world) {
-    const details = world ? [world.name, world.english] : panels[id]
+  setPanel(id, keepVoice = false) {
+    const details = panels[id]
     if (id !== 'home' && !details) return
     this.clearTuning()
-    this.stopAudio()
+    this.clearFlight()
+    if (!keepVoice) audio.stopVoice()
     this.resetTouch()
-    this.setData({
-      panel: id === 'home' ? '' : id,
-      panelTitle: details ? details[0] : '',
-      panelEnglish: details ? details[1] : '',
-      activeTab: world ? 'explore' : tabs.some(tab => tab.id === id) ? id : 'home',
-      world: world || null
-    })
-    if (this.scene) this.scene.play('Idle')
+    this.mapCancel()
+    this.setData({ panel: id === 'home' ? '' : id,
+      panelTitle: details ? details[0] : '', panelEnglish: details ? details[1] : '',
+      activeTab: tabs.some(tab => tab.id === id) ? id : 'home', target: null })
+    if (id === 'explore') {
+      if (this.isMap && this.scene) this.scene.focus('')
+      else this.openMap()
+    } else if (this.scene) {
+      this.scene.home()
+      this.scene.play('Idle')
+      this.isMap = false
+      if (this.data.mapReady) this.setData({ mapReady: false })
+    }
+    this.syncGyroscope()
     this.armSleep()
   },
 
-  selectWorld(event) {
-    const world = worlds.find(item => item.id === event.currentTarget.dataset.id)
-    if (world) this.setPanel('world', world)
+  selectWorld(event) { this.selectPlanet(event.currentTarget.dataset.id) },
+
+  selectPlanet(id) {
+    if (this.data.flight) return
+    const target = worlds.find(item => item.id === id)
+    if (!target) return
+    if (this.scene && this.isMap) this.scene.focus(id)
+    audio.music()
+    audio.sound('select')
+    this.setData({ target })
+  },
+
+  resetFocus() {
+    if (this.data.flight) return
+    if (this.scene) this.scene.focus('')
+    this.setData({ target: null })
+  },
+
+  enterPlanet() {
+    if (!this.data.target || !this.data.target.unlocked || this.data.flight || this.navigating) return
+    this.setData({ flight: 'landing' })
+    audio.music()
+    audio.sound('flight')
+    if (this.scene) this.scene.focus(this.data.target.id, true)
+    this.flightTimer = setTimeout(() => this.finishFlight(), this.state.settings.reduced || !this.isMap ? 250 : 1010)
+  },
+
+  openAnimal() { this.openLearning(false, false) },
+  openReview() { this.openLearning(true, false) },
+
+  openLearning(review, welcome) {
+    if (this.navigating) return
+    this.navigating = true
+    wx.navigateTo({
+      url: '/learning/planet/index?welcome=' + (welcome ? '1' : '0') + '&review=' + (review ? '1' : '0'),
+      fail: () => {
+        if (this.scene && this.data.target) this.scene.focus(this.data.target.id)
+        wx.showToast({ title: '暂时无法进入，试一次吧', icon: 'none' })
+      },
+      complete: () => { this.navigating = false }
+    })
   },
 
   practice(event) { this.playPhrase(Number(event.currentTarget.dataset.index), true) },
 
-  toggleVoice(event) {
-    const voice = event.detail.value
-    if (!voice) this.stopAudio()
-    this.setData({ voice })
+  trade(event) {
+    const item = progress.items.find(entry => entry.id === event.currentTarget.dataset.id)
+    if (!item) return
+    const owned = this.state.owned[item.id]
+    const ok = owned ? progress.equip(this.state, item) : progress.buy(this.state, item)
+    if (!ok) return wx.showToast({ title: '再收集一些学习星星吧', icon: 'none' })
     this.save()
+    if (!owned) audio.sound('star')
+    if (this.scene) this.scene.play(item.slot === 'dance' && this.state.equipped.dance ? 'Dance' : 'Happy')
   },
 
-  toggleMotion(event) {
-    this.setData({ motion: event.detail.value })
+  changeSwitch(event) {
+    const key = event.currentTarget.dataset.key
+    if (!['voice','music','motion','reduced'].includes(key)) return
+    this.state.settings[key] = event.detail.value
+    this.save()
     this.syncGyroscope()
+    if (key === 'music' && event.detail.value) audio.music()
+  },
+
+  pauseAudio() {
+    const pausedAudio = !this.data.pausedAudio
+    audio.pauseAll(pausedAudio)
+    this.setData({ pausedAudio })
+  },
+
+  changeVolume(event) {
+    const key = event.currentTarget.dataset.key === 'voiceVolume' ? 'voiceVolume' : 'volume'
+    this.state.settings[key] = Math.max(0, clamp(Number(event.detail.value) / 100, 1))
     this.save()
   },
 
-  save() {
-    try {
-      wx.setStorageSync(settingsKey, { collected: Array.from(this.collected), voice: this.data.voice, motion: this.data.motion })
-    } catch (error) {
-      console.warn('Dream preferences:', error)
-    }
+  changeQuality(event) {
+    const value = qualityIds[Number(event.detail.value)]
+    if (!value) return
+    this.state.settings.quality = value
+    this.save()
+  },
+
+  changeLimit(event) {
+    const value = limits[Number(event.detail.value)]
+    if (value === undefined) return
+    this.state.settings.limit = value
+    this.save()
   }
 })

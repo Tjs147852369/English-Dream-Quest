@@ -66,16 +66,21 @@ test('third question uses its own native audio context, repeats, pauses, and rel
     for(let step=0;step<5;step++)page.advanceShort()
     const question=()=>animalPage?page.data.gameWord:page.data.question.word
     function correct(){
+      const before=tracks.length
       const option=question().id
       const event={currentTarget:{dataset:{id:option}}}
       const answer=()=>animalPage?page.chooseAnswer(event):page.pick(event)
       answer()
+      const [effect,...other]=tracks.slice(before)
+      assert.equal(effect.src,'/assets/correct.wav')
+      assert.deepEqual(other,[])
       const attempts=animalPage?page.session.attempts:page.attempts
       const stars=progress.stars(page.state)
       answer()
       assert.equal(animalPage?page.session.attempts:page.attempts,attempts)
       assert.equal(progress.stars(page.state),stars)
       page.next()
+      assert(effect.destroyed, 'the answer effect must stop before the next prompt')
     }
     correct();correct()
     const desired=animalPage?question().wordAudio:question().voice

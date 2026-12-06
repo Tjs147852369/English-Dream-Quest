@@ -290,6 +290,7 @@ Page({
   },
 
   showRound(step, prompt) {
+    audio.stopAnswerSound()
     const word = this.targets[step], mode = this.data.mode.id
     const matchingPrompt=this.data.short && this.targets.length>1 && step===this.targets.length-1
     const tiles = mode === 'spell' ? letterTiles(word, this.data.runningLevel) : []
@@ -303,6 +304,7 @@ Page({
   prompt() {
     if (this.data.limit || this.data.pausedAudio || this.data.phase==='complete' || !this.data.gameWord) return
     const word = this.data.gameWord, mode = this.data.mode.id
+    audio.stopAnswerSound()
     this.react('Listening')
     const clear=()=>this.setData({promptActive:false})
     clear()
@@ -333,8 +335,13 @@ Page({
         feedback: success + (reward ? '获得 1 颗星星。' : '') })
       this.react('Celebrate')
       if(!this.data.short)this.animateAnimal()
-      audio.sound(reward ? 'star' : 'correct')
-      this.say('/assets/great.wav', { keepPose: true })
+      if (this.data.short) {
+        audio.stopVoice()
+        audio.sound('correct')
+      } else {
+        audio.sound(reward ? 'star' : 'correct')
+        this.say('/assets/great.wav', { keepPose: true })
+      }
     } else {
       this.setData({ retryId: choice || '', feedback: '再试一次。听听 Lumi 怎么说。' })
       this.react('Thinking')

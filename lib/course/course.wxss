@@ -79,3 +79,13 @@
 .quiz-option .choice-color{height:32px}
 .quiz-grid{margin-top:15px}
 .quiz-option.pick{min-height:clamp(83px,15vh,126px)}
+
+.topic-list{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.topic-chip{display:flex;align-items:center;min-height:40px;padding:0 12px;border:1px solid #a7d1ed49;border-radius:18px;background:#607d9d30;color:#eef7ff;font-size:13px}
+.example-translation{display:block;padding-top:4px;font-size:12px;color:#cfe1f6}
+.glyph.shape-rectangle{width:1.45em;height:1em;border-radius:.1em}
+.glyph.shape-oval{width:1.45em;height:1em;border-radius:50%}
+.glyph.shape-diamond{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.glyph.shape-hexagon{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.glyph.shape-semicircle{height:.6em;border-radius:100% 100% 0 0 / 180% 180% 0 0}
+.knowledge-label{display:block;text-align:center;font-size:11px;color:#b7cce9;margin-top:6px}

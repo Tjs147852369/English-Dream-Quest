@@ -1,3 +1,5 @@
+const {vocabularyChapters}=require('../../lib/course/vocabulary')
+const extra=vocabularyChapters(require('./vocabulary'),'food',1)
 const { defineCourse, token } = require('../../lib/course/engine')
 
 const basket=[token('single','Single fruit',{zh:'单个篮'}),token('bunch','Bunch',{zh:'串串篮'}),token('pair','Pair',{zh:'成对篮'})]
@@ -22,7 +24,7 @@ module.exports=defineCourse({
       ['cherry','Cherry','樱桃','I have two cherries.',art('cherry')],
       ['lemon','Lemon','柠檬','The lemon is yellow.',art('lemon')]
     ]}
-  ],
+  ,...extra],
   modes:[
     { id:'pick',label:'果园采摘',level:1,prompt:'看一看，把正确的水果摘进篮子' },
     { id:'hear',label:'听音找水果',level:1,style:'listen' },

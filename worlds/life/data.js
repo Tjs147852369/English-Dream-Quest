@@ -1,3 +1,5 @@
+const {vocabularyChapters}=require('../../lib/course/vocabulary')
+const extra=vocabularyChapters(require('./vocabulary'),'daily',1)
 const {defineCourse,token}=require('../../lib/course/engine')
 const options=(...rows)=>rows.map(([id,en,zh])=>token(id,en,{zh}))
 module.exports=defineCourse({
@@ -27,7 +29,7 @@ module.exports=defineCourse({
       ['much','How much is it?','它多少钱？','How much is this book?'],
       ['welcome','You’re welcome.','不客气。','You are welcome, little explorer!']
     ]}
-  ],
+  ,...extra],
   modes:[
     {id:'role',label:'小镇角色扮演',level:1,rounds:[
       ['morning','老师说 “Good morning!” 你怎么回应？','morning',['morning','thanks','goodbye'],'coach-morning'],

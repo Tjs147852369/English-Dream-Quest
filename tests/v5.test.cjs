@@ -50,8 +50,8 @@ test('Blender master provides a separate articulation rig and the hand and fligh
   }
 })
 
-test('all 15 animal words have their matched images and separate word, example and rescue tracks', () => {
-  assert.equal(new Set(words.map(word => word.id)).size,15)
+test('all 60 animal words have their matched images and separate word, example and rescue tracks', () => {
+  assert.equal(new Set(words.map(word => word.id)).size,60)
   for (const word of words) {
     const files=[word.image,word.wordAudio,word.lineAudio,word.rescueAudio]
     for (const asset of files) assert(fs.statSync(root + asset).size > 1200,asset)

@@ -17,7 +17,7 @@ node --test tests/*.test.cjs
 
 ## 课程与素材
 
-六颗星球共有 121 个词句，配有听力、图文配对和进阶小游戏。字母课程单独播放字母名称和代表性字母音，Q 在常见的 qu 组合中示范。短元音和 CVC 的顺序参考系统拼读中先学习辅音和短元音的做法。课程为本项目自编。 [UFLI 拼读范围与顺序](https://ufli.education.ufl.edu/wp-content/uploads/2022/01/UFLI-Scope-and-Sequence-5-21-2.pdf)
+六颗星球共有 300 个课程位置（283 项去重英语词汇和短语），配有听力、图文配对和进阶小游戏。字母课程单独播放字母名称和代表性字母音，Q 在常见的 qu 组合中示范。短元音和 CVC 的顺序参考系统拼读中先学习辅音和短元音的做法。课程为本项目自编。 [UFLI 拼读范围与顺序](https://ufli.education.ufl.edu/wp-content/uploads/2022/01/UFLI-Scope-and-Sequence-5-21-2.pdf)
 
 语音使用 Piper 的美式英语 LJSpeech 模型离线生成。字母音通过显式 IPA 音素序列单独合成。发布前仍需由英语教师或配音人员听审，尤其核对孤立塞音和短元音。背景音和提示音为本项目合成。 [Piper 音色说明](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/ljspeech/medium/MODEL_CARD)
 
@@ -26,7 +26,7 @@ node --test tests/*.test.cjs
 | 资源目录 | 生成提示 |
 | --- | --- |
 | `learning/assets/animals/` | 5×3 无字图集，15 只可辨认动物的全身肖像，柔软 3D 材质和浅鼠尾草背景 |
-| `learning/assets/forest/` | 金色树隙光、瀑布、溪流和木桥的低视角童话森林。互动动物沿用原图，猫尾、狗尾、兔耳、鱼鳍和鸟翼从各自的原插画分层 |
+| `worlds/forest/assets/` | 金色树隙光、瀑布、溪流和木桥的低视角童话森林。互动动物沿用原图，猫尾、狗尾、兔耳、鱼鳍和鸟翼从各自的原插画分层 |
 | `worlds/fruit/assets/` | 4×3 无字水果图集，奶油背景。另一张为清晨果园，含巨型苹果、篮子和暖灯果汁小屋 |
 | `worlds/rainbow/assets/`、`worlds/numbers/assets/`、`worlds/letters/assets/`、`worlds/life/assets/` | 统一画风的四格场景图，依次为虹桥城堡、数字轨道城市、字母广场和微型生活小镇 |
 | `worlds/cabin/assets/` | 暖金室内光、紫蓝软装、星空圆窗、专属充电床和书架的原创宇宙卧室 |

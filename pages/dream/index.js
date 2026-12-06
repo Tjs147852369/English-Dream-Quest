@@ -429,7 +429,7 @@ Page({
     if (this.navigating) return
     this.navigating = true
     wx.navigateTo({
-      url: welcome ? '/learning/forest/index' : '/learning/planet/index?' + (learn ? 'learn=1' : 'review=' + (review ? '1' : '0')),
+      url: welcome ? '/worlds/forest/index' : '/learning/planet/index?' + (learn ? 'learn=1' : 'review=' + (review ? '1' : '0')),
       fail: () => {
         if (this.scene && this.data.target) this.scene.focus(this.data.target.id)
         wx.showToast({ title: '暂时无法进入，试一次吧', icon: 'none' })

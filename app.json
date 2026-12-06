@@ -18,8 +18,7 @@
     {
       "root": "learning",
       "pages": [
-        "planet/index",
-        "forest/index"
+        "planet/index"
       ]
     },
     {
@@ -56,6 +55,12 @@
       "root": "speech",
       "pages": [
         "station/index"
+      ]
+    },
+    {
+      "root": "worlds/forest",
+      "pages": [
+        "index"
       ]
     }
   ]

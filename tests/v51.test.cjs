@@ -52,7 +52,7 @@ test('the atlas is all-or-nothing on GPU upload and never creates placeholder ge
 test('all redesigned surfaces use the shared close action and playground bitmap files exist',()=>{
   const app=JSON.parse(read('app.json'))
   assert.equal(app.usingComponents['close-button'],'/components/close-button/index')
-  for(const file of ['pages/dream','components/playground','pages/parents','learning/planet','learning/forest','speech/station']){
+  for(const file of ['pages/dream','components/playground','pages/parents','learning/planet','worlds/forest','speech/station']){
     assert.match(read(file+'/index.wxml'),/<close-button\b[^>]*bind:close=/,file)
   }
   assert.match(read('lib/course/course.wxml'),/<close-button\b[^>]*bind:close=/)

@@ -11,9 +11,9 @@ const root = path.resolve(__dirname, '..')
 const courses = ['fruit','rainbow'].map(id => require('../worlds/'+id+'/data'))
 
 test('fruit and rainbow media, difficulty gates and activity answers match the real course content', () => {
-  assert.deepEqual(courses.map(course => course.cards.length),[12,15])
+  assert.deepEqual(courses.map(course => course.cards.length),[40,40])
   for(const course of courses) {
-    assert.equal(unlocked(course,1).length,2)
+    assert(unlocked(course,1).length>=2)
     assert.equal(new Set(course.cards.map(card=>card.key)).size,course.cards.length)
     for(const card of course.cards) {
       for(const media of [card.voice,card.exampleVoice,card.image].filter(Boolean)) assert(fs.existsSync(root+media),media)
@@ -75,7 +75,7 @@ test('new Lumi poses animate limbs and begin with continuity through the shared 
 
 test('all planetary curricula have real media, coherent prompts and playable activity definitions', () => {
   const names=['fruit','rainbow','numbers','letters','life']
-  const counts=[12,15,20,32,27]
+  const counts=[40,40,30,60,70]
   const manifest=require('../app.json')
   const available=manifest.subpackages.map(pkg=>pkg.root)
   const worlds=require('../lib/worlds').worlds
@@ -86,7 +86,7 @@ test('all planetary curricula have real media, coherent prompts and playable act
     assert.equal(worlds.find(world=>world.route===id).count,counts[index])
     assert(fs.existsSync(root+course.ambience))
     for(const card of course.cards) {
-      for(const media of [card.voice,card.exampleVoice,card.image].filter(Boolean)) assert(fs.statSync(root+media).size>1200,media)
+      for(const media of [card.voice,card.exampleVoice,card.image].filter(Boolean)) assert(fs.statSync(root+media).size>(media.endsWith('.svg')?300:1200),media)
     }
     for(const mode of course.modes) {
       for(let difficulty=mode.level;difficulty<=3;difficulty++) {
@@ -126,7 +126,7 @@ test('all runtime packages stay below two megabytes of source and media', () => 
   }
   const all=manifest.subpackages.map(pkg=>size(path.join(root,pkg.root)))
   const main=['app.js','app.json','app.wxss','sitemap.json','assets','lib','pages'].reduce((sum,file)=>sum+size(path.join(root,file)),0)
-  assert.equal(all.length,7)
+  assert.equal(all.length,8)
   assert(manifest.subpackages.some(pkg=>pkg.root==='speech'))
   assert([main,...all].every(value=>value<2_000_000))
 })

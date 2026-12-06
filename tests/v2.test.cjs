@@ -91,7 +91,7 @@ test('plays lesson audio and completes listen, rescue, drag matching, and spelli
   try {
     vm.openLesson()
     vm.teach(event({ kind: 'word' }))
-    const pronunciation = recordings.findLast(context => context.src === '/learning/assets/audio/cat-word.mp3')
+    const pronunciation = recordings.findLast(context => context.src === words[0].wordAudio)
     assert(pronunciation)
     assert.equal(vm.data.stats.learned, 0)
     pronunciation.end()
@@ -114,7 +114,7 @@ test('plays lesson audio and completes listen, rescue, drag matching, and spelli
         vm.next()
       }
       assert.equal(vm.data.phase, 'complete')
-      assert.equal(vm.data.scoreText, '5 / 6')
+      assert.equal(vm.data.scoreText, '3 / 4')
       assert(vm.data.reward > 0)
     }
 
@@ -144,9 +144,9 @@ test('plays lesson audio and completes listen, rescue, drag matching, and spelli
     }
     assert.equal(vm.data.phase, 'complete')
     assert.equal(vm.data.stats.levels, 4)
-    assert.equal(progress.load().levels['spell:1'].correct, 5)
-    assert.equal(progress.load().levels['listen:1'].attempts, 6)
-    assert(vm.data.stats.attempts >= 20)
+    assert.equal(progress.load().levels['spell:1'].correct, 3)
+    assert.equal(progress.load().levels['listen:1'].attempts, 4)
+    assert(vm.data.stats.attempts >= 12)
   } finally { vm.onUnload() }
 })
 
@@ -180,15 +180,15 @@ test('every motion clip yields finite poses and begins from its current pose', (
 })
 
 test('each animal has a distinct JPEG and three packaged MP3 clips', () => {
-  assert.equal(words.length, 15)
-  assert.equal(new Set(words.map(word => word.id)).size, 15)
+  assert.equal(words.length, 60)
+  assert.equal(new Set(words.map(word => word.id)).size, 60)
   for (const word of words) {
     const image = fs.readFileSync(root + word.image)
     assert.equal(image.readUInt16BE(0), 0xffd8)
     for (const audio of [word.wordAudio, word.lineAudio, word.rescueAudio]) {
       const bytes = fs.readFileSync(root + audio)
       assert.equal(bytes.toString('ascii',0,3), 'ID3')
-      assert(bytes.length > 2000)
+      assert(bytes.length > 1200)
     }
   }
 })

@@ -1,3 +1,5 @@
+const {vocabularyChapters}=require('../../lib/course/vocabulary')
+const extra=vocabularyChapters(require('./vocabulary'),'number',1)
 const {defineCourse,token}=require('../../lib/course/engine')
 const names='One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen Twenty'.split(' ')
 const chinese='一 二 三 四 五 六 七 八 九 十 十一 十二 十三 十四 十五 十六 十七 十八 十九 二十'.split(' ')
@@ -17,10 +19,10 @@ const treasure=[[3,7],[4,9],[8,6],[9,10],[12,16],[13,18],[17,15],[19,20]].map(([
 module.exports=defineCourse({
   id:'numbers',name:'数字星球',english:'Number Planet',site:'积木列车站',accent:'#dce2a8',tone:'#49577e',
   preview:'/worlds/numbers/assets/sky.jpg',intro:'数星星，开列车，看看哪边更多。',
-  chapters:[{id:'one-ten',label:'数字 1–10',level:1,cards:cards.slice(0,10)},{id:'eleven-twenty',label:'数字 11–20',level:2,cards:cards.slice(10)}],
+  chapters:[{id:'one-ten',label:'数字 1–10',level:1,cards:cards.slice(0,10)},{id:'eleven-twenty',label:'数字 11–20',level:2,cards:cards.slice(10)},...extra],
   modes:[
-    {id:'count',label:'星星计数',level:1,style:'count'},
-    {id:'pair',label:'听音配数字',level:1,style:'listenNumber'},
+    {id:'count',label:'星星计数',level:1,style:'count',kind:'number',maxAmount:20},
+    {id:'pair',label:'听音配数字',level:1,style:'listenNumber',kind:'number'},
     {id:'train',label:'数字列车',level:2,ordered:true,rounds:train},
     {id:'more',label:'数量寻宝',level:2,rounds:treasure}
   ],

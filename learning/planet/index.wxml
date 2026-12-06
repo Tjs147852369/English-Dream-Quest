@@ -23,8 +23,11 @@
       <view wx:if="{{!practiceOnly}}" class="welcome">
         <image class="welcome-art" src="/learning/assets/animals/rabbit.jpg" mode="aspectFill" />
         <view class="welcome-copy"><view>认识动物</view>
-          <button class="primary" bindtap="beginShort">开始学习 <text>›</text></button>
+          <button class="primary" bindtap="selectTopic">开始学习 <text>›</text></button>
         </view>
+      </view>
+      <view wx:if="{{!practiceOnly}}" class="topic-list">
+        <view wx:for="{{categories}}" wx:key="*this" role="button" class="topic-chip" data-category="{{item}}" bindtap="selectTopic">{{item}}</view>
       </view>
       <view wx:if="{{practiceOnly || more}}" class="activities">
         <button wx:for="{{more ? modes : basicModes}}" wx:key="id" class="activity" data-mode="{{item.id}}" bindtap="startGame" hover-class="pressed">
@@ -33,7 +36,6 @@
       </view>
       <button class="quiet-more" bindtap="toggleMore">{{more ? '收起更多内容' : '更多练习'}}</button>
       <block wx:if="{{more}}">
-        <button wx:if="{{!practiceOnly}}" class="review" bindtap="openLesson">浏览全部动物 <text>›</text></button>
         <button wx:if="{{reviewIds.length}}" class="review" bindtap="startReview">复习单词 <text>›</text></button>
         <button class="review" bindtap="visitForest">去溪光森林找动物 <text>›</text></button>
         <button class="review" bindtap="trainWithLumi">和 Lumi 练动物单词 <text>›</text></button>
@@ -46,23 +48,16 @@
           <image src="{{word.image}}" mode="aspectFit" />
           <view class="sound-label"><image src="/assets/sound.svg" mode="aspectFit" />听发音</view>
         </button>
-        <view class="word-display"><text>{{word.en}}</text><text wx:if="{{!short || lessonChinese}}">{{word.zh}}</text></view>
-        <button wx:if="{{!short}}" class="example" data-kind="line" bindtap="teach" aria-label="播放两个英文例句">
-          <image src="/assets/sound.svg" mode="aspectFit" /><view><text>{{word.first}}</text><text>{{word.second}}</text></view>
+        <text class="knowledge-label">{{knowledge}}</text>
+      <view class="word-display"><text>{{word.en}}</text><text wx:if="{{!short || lessonChinese}}">{{word.zh}}</text></view>
+        <button class="example" data-kind="line" bindtap="teach" aria-label="播放英文例句">
+          <image src="/assets/sound.svg" mode="aspectFit" /><view><text wx:if="{{word.first}}">{{word.first}}</text><text wx:if="{{word.first && (!short || lessonChinese)}}">{{word.firstZh}}</text><text>{{word.example}}</text><text wx:if="{{!short || lessonChinese}}">{{word.exampleZh}}</text></view>
         </button>
       </view>
       <view wx:if="{{short}}" class="short-next">
         <text>{{wordIndex + 1}} / {{lessonSize}}</text>
         <button class="primary" bindtap="advanceShort">{{wordIndex + 1 === lessonSize ? '开始练习' : '下一个词'}}</button>
       </view>
-      <view wx:else class="paging">
-        <button data-offset="-1" bindtap="shiftLesson" disabled="{{wordIndex === 0}}" aria-label="上一个单词">‹</button>
-        <text>{{wordIndex + 1}} / {{words.length}}</text>
-        <button data-offset="1" bindtap="shiftLesson" disabled="{{wordIndex === words.length - 1}}" aria-label="下一个单词">›</button>
-      </view>
-      <scroll-view wx:if="{{!short}}" scroll-x class="word-track" scroll-into-view="word-{{wordIndex}}">
-        <button wx:for="{{words}}" wx:key="id" id="word-{{index}}" class="{{index === wordIndex ? 'current' : ''}} {{known[item.id] ? 'known' : ''}}" aria-label="{{item.en}}{{known[item.id] ? '，已学习' : ''}}" data-index="{{index}}" bindtap="pickLesson">{{item.en}}</button>
-      </scroll-view>
     </block>
 
     <block wx:elif="{{screen === 'game'}}">
@@ -73,7 +68,8 @@
         <view class="summary-title">{{short ? '学习完成！' : mode.id === 'rescue' ? '动物都安全了！' : mode.id === 'spell' ? '飞船修好了！' : '任务完成！'}}</view>
         <text wx:if="{{!short}}">答对 {{cleared}} 题 · 正确 / 作答 {{scoreText}}</text>
         <text>{{short ? (reward ? '收下一颗星星' : '今天已经收过星星啦') : '本次收集 ' + reward + ' 颗星星'}}</text>
-        <button class="primary" bindtap="back">{{short ? '完成' : '返回动物星球'}}</button>
+        <button wx:if="{{short}}" class="primary" bindtap="continueLearning">继续学习</button>
+        <button class="{{short ? 'quiet-more' : 'primary'}}" bindtap="back">返回星球</button>
       </view>
       <block wx:else>
         <view class="rule">{{matchingPrompt ? '给单词配一张图' : mode.rule}}</view>

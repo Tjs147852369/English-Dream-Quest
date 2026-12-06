@@ -17,16 +17,16 @@
       <button class="course-action" bindtap="back">返回</button>
     </view>
     <block wx:elif="{{view === 'hub'}}">
-      <button class="course-action start-short" bindtap="beginShort">开始学习</button>
+      <button class="course-action start-short" bindtap="selectTopic">开始学习</button>
+      <view class="group-name">按主题学习</view>
+      <view class="topic-list">
+        <view wx:for="{{chapters}}" wx:key="id" wx:if="{{item.allowed}}" class="topic-chip" role="button" data-id="{{item.id}}" bindtap="selectTopic">{{item.label}}</view>
+      </view>
       <button class="minor more-less" bindtap="toggleMore">{{more ? '收起更多内容' : '更多学习内容'}}</button>
       <block wx:if="{{more}}">
       <view class="course-summary"><text>{{levelLabel}}</text><text>已学习 {{learned}} / {{course.fullCount}}</text></view>
       <button wx:if="{{canReview}}" class="course-review" bindtap="reviewCourse">回想练习 <text>›</text></button>
       <button class="course-review lumi-course" bindtap="trainWithLumi">和 Lumi 开口练习 <text>›</text></button>
-      <view class="group-name">学习章节</view>
-      <button wx:for="{{chapters}}" wx:key="id" class="course-row" bindtap="openChapter" data-id="{{item.id}}" disabled="{{!item.allowed}}">
-        <view class="row-bead"></view><text>{{item.label}}</text><text>{{item.allowed ? item.count + ' 课' : '等级 ' + item.level}}</text><text>›</text>
-      </button>
       <view class="group-name">小游戏</view>
       <button wx:for="{{modes}}" wx:key="id" class="course-row activity-row" bindtap="openMode" data-id="{{item.id}}" disabled="{{!item.allowed}}">
         <image src="/assets/star.svg" mode="aspectFit" /><text>{{item.label}}</text><text>{{item.allowed ? '' : '等级 ' + item.level}}</text><text>›</text>
@@ -40,10 +40,11 @@
         <image wx:if="{{lesson.image}}" src="{{lesson.image}}" mode="aspectFit" />
         <view wx:elif="{{lesson.color}}" class="large-color" style="background:{{lesson.color}}"></view>
         <view wx:elif="{{lesson.shape}}" class="glyph shape-{{lesson.shape}}"></view>
-        <view wx:elif="{{lesson.amount}}" class="amount-glyph">{{lesson.amount}}</view>
+        <view wx:elif="{{lesson.kind === 'number' && lesson.amount >= 0}}" class="amount-glyph">{{lesson.amount}}</view>
         <view wx:else class="amount-glyph letter-glyph">{{lesson.glyph || lesson.en}}</view>
         <view class="read-chip"><image src="/assets/sound.svg" mode="aspectFit" />{{promptActive && !pausedAudio ? '播放中' : '听一听'}}</view>
       </button>
+      <text class="knowledge-label">{{knowledge}}</text>
       <view class="study-word"><text>{{lesson.en}}</text><text wx:if="{{short ? showChinese : (!lesson.story || showChinese)}}">{{lesson.zh}}</text></view>
       <button wx:if="{{lesson.story && !short}}" class="minor" bindtap="discover">{{found ? '已发现 · ' + lesson.object : '发现画面里的' + lesson.object}}</button>
       <button wx:if="{{short ? chineseAvailable : lesson.story}}" class="minor" bindtap="chinese">{{showChinese ? '隐藏中文' : '查看中文'}}</button>
@@ -51,8 +52,8 @@
         <button data-kind="name" bindtap="hear">字母名称</button>
         <button data-kind="sound" bindtap="hear">常见字母音 /{{lesson.sound}}/</button>
       </view>
-      <button wx:if="{{lesson.example && !short}}" class="example-line" data-kind="example" bindtap="hear">
-        <image src="/assets/sound.svg" mode="aspectFit" /><text>{{lesson.example}}</text>
+      <button wx:if="{{lesson.example}}" class="example-line" data-kind="example" bindtap="hear">
+        <image src="/assets/sound.svg" mode="aspectFit" /><view><text>{{lesson.example}}</text><text wx:if="{{showChinese}}" class="example-translation">{{lesson.exampleZh}}</text></view>
       </button>
       <button wx:if="{{!short}}" class="minor" bindtap="trainWithLumi">和 Lumi 练本星球的英语 ›</button>
       <view wx:if="{{!short}}" class="paging">
@@ -69,7 +70,8 @@
       <view class="bar"><view style="width:{{progressBar}}%"></view></view>
       <view wx:if="{{done}}" class="result">
         <image src="/assets/star.svg" mode="aspectFit" /><view>{{short ? '学习完成！' : '探险完成'}}</view><text>{{short ? (earned ? '收下一颗星星' : '今天已经收过星星啦') : '答对 / 作答 ' + score + ' · 共得 ' + earned + ' 星'}}</text>
-        <button class="course-action" bindtap="back">{{short ? '完成' : '返回 ' + course.name}}</button>
+        <button wx:if="{{short}}" class="course-action" bindtap="continueLearning">继续学习</button>
+        <button class="{{short ? 'minor' : 'course-action'}}" bindtap="back">返回星球</button>
       </view>
       <block wx:else>
         <view class="instruction">{{question.prompt}}</view>

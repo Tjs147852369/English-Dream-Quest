@@ -16,13 +16,26 @@ const records = [
   ['Penguin', '企鹅', 'This is a penguin.', 'The penguin can swim.', 'Find the penguin.']
 ]
 
-const words = records.map(([en, zh, first, second, rescue], index) => {
-  const id = en.toLowerCase()
-  const dir = '/learning/assets/'
-  return { id, en, zh, first, second, rescue, index, image: dir + 'animals/' + id + '.jpg',
-    head:dir + 'heads/' + id + '.jpg', wordAudio: dir + 'audio/' + id + '-word.mp3',
-    lineAudio: dir + 'audio/' + id + '-line.mp3',
-    rescueAudio: dir + 'audio/' + id + '-rescue.mp3' }
+const {resources}=require('../lib/course/vocabulary')
+const additions=require('./vocabulary')
+const basics=['猫很可爱。','狗会跑。','兔子会蹦。','熊很大。','狮子有鬃毛。','老虎有条纹。','大象有长鼻子。','猴子会攀爬。','熊猫吃竹子。','鸭子会游泳。','鸟会飞。','鱼生活在水里。','长颈鹿的脖子很长。','狐狸有一条大尾巴。','企鹅会游泳。']
+const groups=['家中伙伴','家中伙伴','家中伙伴','森林伙伴','草原与远方','森林伙伴','草原与远方','森林伙伴','森林伙伴','水边动物','会飞的朋友','水边动物','草原与远方','森林伙伴','海洋伙伴']
+const words = [...records.map(([en,zh,first,example,rescue],index)=>({
+  id:en.toLowerCase(),en,zh,first,firstZh:'这是一'+({猫:'只猫',狗:'只狗',兔子:'只兔子',熊:'头熊',狮子:'头狮子',老虎:'只老虎',大象:'头大象',猴子:'只猴子',熊猫:'只熊猫',鸭子:'只鸭子',鸟:'只鸟',鱼:'条鱼',长颈鹿:'只长颈鹿',狐狸:'只狐狸',企鹅:'只企鹅'}[zh])+'。',example,rescue,exampleZh:basics[index],category:groups[index],legacy:true
+})),...additions.map(([category,id,en,zh,example,exampleZh])=>({
+  category,id,en,zh,example,exampleZh,rescue:'Find the '+en.toLowerCase()+'.'
+}))].map((word,index)=>{
+  const {id,en,legacy}=word
+  const dir='/learning/assets/'
+  const shared=resources(en,'animal','animals-'+id)
+  const head=shared.sharedImage || dir+'heads/'+id+'.jpg'
+  const wordAudio=shared.sharedVoice || dir+'audio/'+id+'-word.mp3'
+  const lineAudio=dir+'audio/'+id+'-line.mp3'
+  return {...word,index,key:id,planet:'animals',level:1,lexeme:shared.lexeme,second:word.example,
+    head,image:legacy?dir+'animals/'+id+'.jpg':head,wordAudio,lineAudio,
+    voice:wordAudio,exampleVoice:lineAudio,rescueAudio:dir+'audio/'+id+'-rescue.mp3'}
 })
 
-module.exports = { words, byId: Object.fromEntries(words.map(word => [word.id, word])) }
+const byId=Object.fromEntries(words.map(word=>[word.id,word]))
+const categories=[...new Set(words.map(word=>word.category))]
+module.exports={words,byId,categories}

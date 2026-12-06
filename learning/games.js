@@ -16,17 +16,19 @@ function shuffled(list) {
   return copy
 }
 
-function levelWords(mode, level, review) {
-  if (review.length) return review.slice(0, mode === 'match' ? 4 : 5)
-  const size = mode === 'match' ? 4 : 5
-  const start = (level - 1) * size
-  return shuffled(Array.from({ length: size }, (_, i) => words[(start + i) % words.length]))
+function levelWords(mode, level, review, pool=words) {
+  const start=((level-1)*3)%pool.length
+  const rotated=pool.slice(start).concat(pool.slice(0,start))
+  return [...new Map([...review,...rotated].map(word=>[word.id,word])).values()].slice(0,3)
 }
 
-function choices(target, level) {
-  const count = level === 1 ? 3 : 4
-  const others = shuffled(words.filter(word => word.id !== target.id)).slice(0, count - 1)
-  return shuffled([target, ...others])
+function choices(target, level, pool=words) {
+  const available=[...new Map([...pool,...words].map(word=>[word.id,word])).values()]
+  const eligible=new Set(pool.map(word=>word.id))
+  const distance=word=>Number(eligible.has(word.id))*2+Number(word.category===target.category)
+  const others=shuffled(available.filter(word=>word.id!==target.id))
+    .sort((a,b)=>distance(b)-distance(a)).slice(0,2)
+  return shuffled([target,...others])
 }
 
 function letterTiles(word, level) {

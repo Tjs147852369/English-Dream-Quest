@@ -29,15 +29,15 @@ function setup(definition) {
   return page
 }
 
-test('each of the existing five world courses has the same three-card listen and picture-pairing flow',()=>{
+test('each of the existing five world courses has the same five-card listen and picture-pairing flow',()=>{
   for(const id of topics) {
     const course=require('../worlds/'+id+'/data')
     const page=setup(coursePage(course))
     page.reloadCourse()
     page.beginShort()
     assert.equal(page.data.view,'lesson',id)
-    assert.equal(page.data.length,3,id)
-    for(let i=0;i<3;i++)page.advanceShort()
+    assert.equal(page.data.length,5,id)
+    for(let i=0;i<5;i++)page.advanceShort()
     assert.equal(page.data.view,'play',id)
     assert.equal(page.data.total,3,id)
     assert(page.rounds.slice(0,2).every(item=>item.listen),id)
@@ -62,7 +62,7 @@ test('animal learning keeps existing images and rewards only after the recorded 
   page.beginShort()
   assert.equal(page.data.screen,'lesson')
   assert.equal(page.data.word.id,'cat')
-  for(let i=0;i<3;i++)page.advanceShort()
+  for(let i=0;i<5;i++)page.advanceShort()
   assert.equal(page.data.screen,'game')
   assert.equal(page.data.total,3)
   const incorrect=page.data.options.find(word=>word.id!==page.data.gameWord.id)
@@ -76,7 +76,7 @@ test('animal learning keeps existing images and rewards only after the recorded 
   }
   assert.equal(page.data.phase,'complete')
   assert.equal(page.data.reward,1)
-  assert.equal(progress.summary(page.state).learned,3)
+  assert.equal(progress.summary(page.state).learned,5)
   assert.equal(progress.summary(page.state).attempts,4)
   assert.equal(progress.summary(page.state).mastered,0)
   delete global.wx

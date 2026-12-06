@@ -1,3 +1,5 @@
+const {vocabularyChapters}=require('../../lib/course/vocabulary')
+const extra=vocabularyChapters(require('./vocabulary'),'rainbow',1)
 const { defineCourse, token }=require('../../lib/course/engine')
 const color=(color)=>({color,kind:'color'})
 const shape=(shape)=>({shape,kind:'shape'})
@@ -18,7 +20,7 @@ module.exports=defineCourse({
       ['triangle','Triangle','三角形','It has three sides.',shape('triangle')],['star','Star','星形','I see a star.',shape('star')],
       ['heart','Heart','心形','This is a heart.',shape('heart')]
     ]}
-  ],
+  ,...extra],
   modes:[
     { id:'paint',label:'给云朵上色',level:1,kind:'color',style:'paint',prompt:'按英文提示为云朵选颜色' },
     { id:'puzzle',label:'城堡形状拼图',level:1,kind:'shape',style:'shape' },

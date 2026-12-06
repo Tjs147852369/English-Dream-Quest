@@ -1,3 +1,5 @@
+const {vocabularyChapters}=require('../../lib/course/vocabulary')
+const extra=vocabularyChapters(require('./vocabulary'),'cvc',2)
 const {defineCourse,token}=require('../../lib/course/engine')
 
 // Short US vowels and representative consonants. Q is explicitly taught in the common qu spelling.
@@ -17,7 +19,7 @@ const sequences=[0,3,6,9,12,15,18,21,23].map(i=>{
   const set=letters.slice(i,i+3),lower=set.map(l=>l.toLowerCase())
   return [lower[0],'从 '+set[0]+' 开始，按字母表排序',lower,[...set].reverse().map(l=>token(l.toLowerCase(),l))]
 })
-const spelling=cvcRows.map(([id,en])=>{
+const spelling=[...cvcRows,...extra.flatMap(chapter=>chapter.cards)].map(([id])=>{
   const chars=[...new Set([...id,'x'])]
   return [id,'听单词，按顺序拼起来',[...id],chars.map(l=>token(l,l.toUpperCase())),id]
 })
@@ -29,7 +31,7 @@ module.exports=defineCourse({
     {id:'a-m',label:'大写与小写 · A–M',level:1,cards:cards.slice(0,13)},
     {id:'n-z',label:'大写与小写 · N–Z',level:1,cards:cards.slice(13)},
     {id:'short-vowels',label:'短元音 · CVC 拼读',level:2,cards:cvc}
-  ],
+  ,...extra],
   modes:[
     {id:'listen',label:'听音识字母名称',level:1,style:'listen',kind:'letter'},
     {id:'case',label:'字母配对',level:1,rounds:caseRounds},

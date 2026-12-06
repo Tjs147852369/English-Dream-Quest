@@ -63,7 +63,7 @@ test('third question uses its own native audio context, repeats, pauses, and rel
     const animalPage=definition===animal
     if(!animalPage)page.reloadCourse()
     page.beginShort()
-    for(let step=0;step<3;step++)page.advanceShort()
+    for(let step=0;step<5;step++)page.advanceShort()
     const question=()=>animalPage?page.data.gameWord:page.data.question.word
     function correct(){
       const option=question().id

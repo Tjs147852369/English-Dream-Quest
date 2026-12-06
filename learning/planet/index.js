@@ -4,7 +4,7 @@ const {stations}=require('../../lib/lumi/home')
 const pronunciation=require('../../lib/lumi/settings')
 const {shortDeck,remember,finishShort}=require('../../lib/course/short-lesson')
 const { createScene } = require('../../lib/scene')
-const { words, byId } = require('../words')
+const { words, byId, categories } = require('../words')
 const { modes, shuffled, levelWords, choices, letterTiles } = require('../games')
 
 const clips = '/learning/assets/audio/'
@@ -12,7 +12,7 @@ const maxIdle = 45000
 
 Page({
   data: {
-    words, modes, basicModes:modes.slice(0,2), short:false, more:false, practiceOnly:false, screen: 'hub', stars: 0, guideReady: false, word: words[0], wordIndex: 0, known: {}, stats: {},
+    categories, modes, basicModes:modes.slice(0,2), short:false, more:false, practiceOnly:false, screen: 'hub', stars: 0, guideReady: false, word: words[0], wordIndex: 0, known: {}, stats: {},
     top: 33, bottom: 14, mode: null, step: 0, total: 0, phase: '', feedback: '',
     options: [], targets: [], pictures: [], matched: [], paired: {}, selected: '',
     tray: [], slots: [], gameWord: null, reward: 0, drag: null, limit: false, reduced: false,
@@ -51,7 +51,7 @@ Page({
     this.timer = setInterval(() => this.tick(), 3000)
     if (this.welcome) {
       this.welcome = false
-      audio.music('/learning/assets/forest/forest.mp3')
+      audio.music('/assets/vocab/forest.mp3')
       if (!this.data.limit) this.say(clips + 'welcome.mp3')
     }
     if (this.learnOnLoad) {this.learnOnLoad=false;this.beginShort()}
@@ -121,7 +121,7 @@ Page({
   refresh() {
     this.setData({
       stars: progress.stars(this.state), stats: { ...progress.summary(this.state), learned: words.filter(word=>this.state.words[word.id]?.seen || this.state.words[word.id]?.correct).length },
-      reviewIds: progress.review(this.state, 5), known: Object.fromEntries(words.filter(word => this.state.words[word.id]?.seen || this.state.words[word.id]?.correct).map(word => [word.id,true]))
+      reviewIds: progress.review(this.state, 300).filter(id=>byId[id]).slice(0,15), known: Object.fromEntries(words.filter(word => this.state.words[word.id]?.seen || this.state.words[word.id]?.correct).map(word => [word.id,true]))
     })
     this.tick()
   },
@@ -143,7 +143,7 @@ Page({
   },
 
   say(path, options = {}) {
-    audio.music('/learning/assets/forest/forest.mp3')
+    audio.music('/assets/vocab/forest.mp3')
     return audio.speak(path, {
       play: seconds => { options.play?.(); if (!options.keepPose && this.guide) this.guide.play('Speaking', Math.max(1.15, seconds || 2)) },
       rate: this.speech?.rate,
@@ -153,7 +153,7 @@ Page({
   },
 
   back() {
-    if (this.data.screen !== 'hub' && !(this.routeLearn && this.data.short && this.data.phase==='complete')) { this.hub(); return }
+    if (this.data.screen !== 'hub') { this.hub(); return }
     wx.navigateBack({ fail: () => wx.reLaunch({ url: '/pages/dream/index' }) })
   },
 
@@ -169,7 +169,7 @@ Page({
 
   trainWithLumi(){stations(wx,'animals','word',this.data.word?.id)},
 
-  visitForest() { wx.navigateTo({ url:'/learning/forest/index' }) },
+  visitForest() { wx.navigateTo({ url:'/worlds/forest/index' }) },
 
   toggleMore() { this.setData({more:!this.data.more}) },
 
@@ -177,15 +177,25 @@ Page({
     if(this.data.screen!=='hub')return
     this.tick()
     if(this.data.limit)return
-    this.lessonDeck=shortDeck(words,this.state,card=>card.id)
+    const pool=this.currentCategory ? words.filter(word=>word.category===this.currentCategory) : words
+    this.lessonDeck=shortDeck(pool,this.state,card=>card.id)
     this.visited=new Set()
     this.openLesson()
     this.setData({short:true,lessonSize:this.lessonDeck.length,lessonChinese:this.speech?.chinese!==0})
     this.showWord(0)
   },
 
+  selectTopic(event) {
+    this.currentCategory=event.currentTarget.dataset.category || null
+    this.beginShort()
+  },
+  continueLearning(){this.hub();this.beginShort()},
+
   rememberShort(word) {
-    if(remember(this.state,word.id,word,this.visited))progress.save(this.state)
+    if(remember(this.state,word.id,word,this.visited)) {
+      progress.save(this.state)
+      this.setData({knowledge:progress.knowledge(this.state,word.id)})
+    }
   },
 
   advanceShort() {
@@ -219,7 +229,8 @@ Page({
 
   showWord(index) {
     audio.stopVoice()
-    this.setData({ wordIndex: index, word: (this.data.short?this.lessonDeck:words)[index], animate: false })
+    const word=(this.data.short?this.lessonDeck:words)[index]
+    if(word)this.setData({wordIndex:index,word,knowledge:progress.knowledge(this.state,word.id),animate:false})
   },
 
   teach(event) {
@@ -251,7 +262,7 @@ Page({
   startGame(event) { this.beginGame(event.currentTarget.dataset.mode) },
 
   startReview() {
-    const ids = progress.review(this.state, 5)
+    const ids = this.data.reviewIds
     if (ids.length) this.beginGame('listen', ids)
   },
 
@@ -260,12 +271,17 @@ Page({
     if (this.data.limit) return
     const mode = modes.find(item => item.id === id)
     if (!mode) return
-    const max = id === 'match' ? 4 : 3
+    const max = Math.ceil(words.length/3)
     const levels = Array.from({ length: max }, (_, index) => index + 1)
     const lastPlayed = level => this.state.levels[id + ':' + level]?.at || 0
     const level = this.data.short ? (this.state.settings.difficulty || 1) : levels.sort((a,b) => lastPlayed(a) - lastPlayed(b) || a-b)[0]
     this.sessionReview = reviewIds.length > 0
-    this.targets = levelWords(id, level, reviewIds.map(word => byId[word]).filter(Boolean))
+    const due=reviewIds.length ? reviewIds : this.data.reviewIds
+    const learned=words.filter(word=>this.state.words[word.id]?.seen || this.state.words[word.id]?.correct)
+    const preferred=due.map(key=>byId[key]).filter(Boolean)
+    this.practicePool=this.data.short ? this.lessonDeck : learned.length>=3 ? learned : words
+    this.targets = levelWords(id, level, preferred, this.practicePool)
+    if(!this.targets.length)return
     this.session = { correct: 0, attempts: 0, reward: 0 }
     this.lastTick = Date.now()
     this.setData({ screen: 'game', mode, runningLevel: level, matchingPrompt:false, total: this.targets.length, step: 0,
@@ -280,7 +296,7 @@ Page({
     const matchingPrompt=this.data.short && this.targets.length>1 && step===this.targets.length-1
     const tiles = mode === 'spell' ? letterTiles(word, this.data.runningLevel) : []
     this.setData({ step, matchingPrompt, gameWord: word, phase: 'question', feedback: '', retryId: '', help: false,promptActive:false,
-      options: mode === 'spell' ? [] : choices(word, this.data.runningLevel),
+      options: mode === 'spell' ? [] : choices(word, this.data.runningLevel, this.practicePool),
       tray: tiles, slots: mode === 'spell' ? Array.from({ length: word.en.length }, (_, position) => ({ position, letter: '' })) : [] })
     audio.stopVoice()
     if (prompt) this.prompt()

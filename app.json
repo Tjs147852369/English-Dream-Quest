@@ -1,7 +1,6 @@
 {
   "pages": [
     "pages/dream/index",
-    "pages/play/index",
     "pages/parents/index"
   ],
   "window": {

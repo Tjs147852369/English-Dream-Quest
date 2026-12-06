@@ -6,11 +6,6 @@ const {playPhrase}=require('../../lib/lumi/phrases')
 const audio = require('../../lib/audio')
 const {performancePage}=require('../../lib/performance-page')
 
-const tabs = [
-  { id: 'home', label: '梦境首页', icon: '/assets/home.svg' },
-  { id: 'explore', label: '星空探险', icon: '/assets/explore.svg' },
-  { id: 'play', label: '英语乐园', icon: '/assets/play.svg' },
-]
 const gestures = ['Greeting', 'Curious', 'Fly', 'Happy', 'Thinking', 'Listening', 'Survey', 'Shy', 'Surprise', 'Approach', 'Clap', 'Stretch', 'Inspect', 'Goodbye']
 
 function clamp(value, limit = 1) { return Math.max(-limit, Math.min(limit, value)) }
@@ -27,10 +22,10 @@ Page({
   ...performancePage(),
   data: {
     ...lumiData,
-    tabs, worlds, phrases, phrase: phrases[0], stars: 0, activeTab: 'home', panel: '',
+    worlds, phrases, phrase: phrases[0], stars: 0, activeTab: 'home', panel: '', playVisited:false, skyVisited:false,
     target: null, flight: '', pausedAudio: false, sceneFailed: false, mapFailed: false, mapReady: false, settings: {},
     top: 26, bottom: 0, navTop: 77, capsuleSpace: 104, dialogueTop: 224, hitTop: 285, hitHeight: 283,
-    sceneTop: 285, sceneBottom: 198, maskScene: false
+    voiceSpace:299, sceneTop: 285, sceneBottom: 198, maskScene: false
   },
 
   onLoad(options) { this.updateLayout(); if(options?.panel === 'explore')this.setPanel('explore') },
@@ -43,10 +38,11 @@ Page({
     this.refresh()
     const resume = () => {
       if (!this.visible || !this.scene) return
-      if (this.data.panel === 'explore') this.openMap()
       this.layoutScene()
+      if (this.data.panel === 'explore') this.openMap()
       this.syncGyroscope()
     }
+    if (!this.scene) this.retryScene()
     if (wx.nextTick) wx.nextTick(resume)
     else resume()
     this.armSleep()
@@ -59,13 +55,8 @@ Page({
     this.clearTuning()
     this.clearFlight()
     audio.stop()
-    if (this.scene) {
-      this.scene.pause()
-      this.scene.home()
-    }
-    this.isMap = false
-    this.mapTicket=null
-    if (this.data.mapReady) this.setData({ mapReady: false })
+    this.scene?.pause()
+    this.onPhraseProgress(-1,0)
     this.syncGyroscope()
   },
 
@@ -103,22 +94,24 @@ Page({
     const dialogueTop = Math.max(navTop + brandHeight, height * .25)
     const talking=this.data.voiceOpen
     const hitTop = talking ? navTop + (height < 690 ? 72 : 86) : dialogueTop + 56
-    const hitBottom = height - bottom - (talking ? (height < 690 ? 304 : 331) : 206)
-    this.setData({ top, bottom, navTop, capsuleSpace: hasCapsule ? width - capsule.left + 10 : 18,
-      dialogueTop, hitTop, hitHeight: Math.max(0, hitBottom - hitTop) })
-    this.viewport = { width, height, density: info.pixelRatio, hitTop, hitBottom, navTop, bottom }
+    const voiceSpace = height < 690 ? 284 : 299
+    const hitBottom = height - bottom - (talking ? voiceSpace : 206)
+    const layout = { top, bottom, navTop, capsuleSpace: hasCapsule ? width - capsule.left + 10 : 18,
+      dialogueTop, hitTop, voiceSpace, hitHeight: Math.max(0, hitBottom - hitTop) }
+    if (Object.keys(layout).some(key=>layout[key]!==this.data[key])) this.setData(layout)
+    this.viewport = { width, height, density: info.pixelRatio, hitTop, hitBottom, navTop, bottom, voiceSpace }
     this.layoutScene()
   },
 
   layoutScene() {
     if (!this.viewport) return
-    const {width, height, density, hitTop, hitBottom, navTop, bottom} = this.viewport
+    const {width, height, density, hitTop, hitBottom, navTop, bottom, voiceSpace} = this.viewport
     const {panel, target, flight, voiceOpen, sceneFailed} = this.data
     const span = Math.max(28, Math.min((hitBottom - hitTop) * .86, width * 1.04, 450))
     const origin = hitTop + Math.max(0, hitBottom - hitTop - span) * .48 + span * .568
     const map = panel === 'explore'
     const sceneTop = Math.round(map ? navTop + 69 : flight ? navTop + 12 : hitTop)
-    const sceneBottom = Math.round(bottom + (flight ? 107 : map ? (target ? 263 : 157) : voiceOpen ? (height < 690 ? 304 : 331) : 200))
+    const sceneBottom = Math.round(bottom + (flight ? 107 : map ? (target ? 263 : 157) : voiceOpen ? voiceSpace : 200))
     const covered = panel && !map || sceneFailed
     const maskScene = !!covered || height - sceneTop - sceneBottom < 30
     const stage = {span, origin, clip:{top:sceneTop, bottom:sceneBottom}}
@@ -127,12 +120,12 @@ Page({
       this.setData({sceneTop, sceneBottom, maskScene})
     }
     if (this.scene && !maskScene) this.scene.resize(width, height, density, stage)
-    if (this.scene && maskScene) this.scene.pause()
-    else if (this.scene && this.visible) this.scene.resume()
+    if (this.scene && (maskScene || !this.visible)) this.scene.pause()
+    else this.scene?.resume()
   },
 
   retryScene() {
-    if (!this.ready || this.scene || this.loadingScene) return
+    if (!this.ready || !this.visible || this.scene || this.loadingScene) return
     this.loadingScene = true
     wx.createSelectorQuery().in(this).select('#dream-scene').fields({ node: true }).exec(result => {
       this.loadingScene = false
@@ -295,20 +288,24 @@ Page({
   },
 
   async openMap() {
-    if (this.isMap || !this.scene || this.mapTicket) return
+    if (this.isMap || !this.visible || !this.scene || this.mapTicket) return
     const scene=this.scene, ticket={}
     this.mapTicket=ticket
-    this.setData({mapFailed:false,mapReady:false})
     try {
-      const ready=await scene.map()
-      if (!ready || this.mapTicket!==ticket || !this.visible || this.data.panel!=='explore')return
-      this.isMap=true
-      if(this.data.target)scene.focus(this.data.target.id)
-      this.setData({mapReady:true})
+      const load = scene.map()
+      if (!scene.hasMap()) await load
+      if (this.mapTicket !== ticket) return
+      this.isMap = true
+      if (this.data.panel === 'explore') {
+        if (this.data.target) scene.focus(this.data.target.id)
+        this.setData({mapReady:true,mapFailed:false})
+      }
+
     } catch(error) {
       if(this.mapTicket!==ticket)return
       console.warn('Dream map:',error.message)
-      this.setData({mapFailed:true,mapReady:false})
+      this.isMap=false
+      if(this.data.panel==='explore')this.setData({mapFailed:true,mapReady:false})
     } finally {
       if (this.mapTicket===ticket)this.mapTicket=null
     }
@@ -323,34 +320,63 @@ Page({
   goHome() { this.setPanel('home') },
 
   setPanel(id, keepVoice = false) {
-    this.closeVoice()
-    if (id === 'parents' || id === 'play') {
+    if (id === 'parents') {
       if (this.navigating) return
+      this.closeVoice()
       this.navigating = true
-      wx.navigateTo({url:'/pages/'+id+'/index',complete:()=>{this.navigating=false}})
+      wx.navigateTo({url:'/pages/parents/index',complete:()=>{this.navigating=false}})
       return
     }
-    if (id !== 'home' && id !== 'explore') return
+    if (!['home','explore','play'].includes(id) || id === this.data.activeTab) return
+    const started = Date.now()
+    const transition = {}
+    this.tabTransition = transition
+    const previous = this.data.activeTab
+    this.closeVoice(false)
     this.clearTuning()
     this.clearFlight()
     if (!keepVoice) audio.stopVoice()
     this.resetTouch()
     this.mapCancel()
-    this.setData({ panel: id === 'home' ? '' : id,
-      activeTab: tabs.some(tab => tab.id === id) ? id : 'home', target: null })
-    if (id === 'explore') {
-      if (this.isMap && this.scene) this.scene.focus('')
-      else this.openMap()
-    } else if (this.scene) {
-      this.mapTicket=null
-      this.scene.home()
-      this.scene.play('Idle')
+    if (id === 'play') {
+      this.scene?.pause()
+    } else if (id === 'home') {
+      this.mapTicket = null
+      this.scene?.home()
+      this.scene?.play('Idle')
       this.isMap = false
-      if (this.data.mapReady) this.setData({ mapReady: false })
     }
-    this.layoutScene()
+    this.setData({panel:id === 'home' ? '' : id, activeTab:id, skyVisited:id !== 'home' || this.data.skyVisited,
+      ...(id === 'play' ? {playVisited:true} : {target:previous === 'play' ? this.data.target : null}),
+      ...(id === 'explore' ? {mapReady:!!this.scene?.hasMap(),mapFailed:false} : {})
+    }, () => {
+      if (this.tabTransition !== transition || !this.visible) return
+      this.tabUiMs = Date.now() - started
+      this.tabTimes = [...(this.tabTimes || []).slice(-23), this.tabUiMs]
+      if (id === 'explore' && !this.isMap && !this.mapTicket) this.openMap()
+    })
+    if (id === 'explore') {
+      if (this.isMap) this.scene?.focus(this.data.target?.id || '')
+      else if (this.scene?.hasMap() && !this.mapTicket) this.openMap()
+    }
+    this.updateLayout()
     this.syncGyroscope()
     this.armSleep()
+  },
+
+  listenInPlay(event){ this.playPhrase(event.detail.index,true) },
+  onPhraseProgress(index,value){
+    if(this.data.playVisited)this.selectComponent('#dream-playground')?.onPhraseProgress(index,value)
+  },
+  playTraining(){
+    if (this.navigating) return
+    this.navigating = true
+    wx.navigateTo({url:'/speech/station/index?topic=home&lite=1',complete:()=>{this.navigating=false}})
+  },
+  playGames(){
+    if (this.navigating) return
+    this.navigating = true
+    wx.navigateTo({url:'/learning/planet/index?practice=1',complete:()=>{this.navigating=false}})
   },
 
   selectWorld(event) { this.selectPlanet(event.currentTarget.dataset.id) },

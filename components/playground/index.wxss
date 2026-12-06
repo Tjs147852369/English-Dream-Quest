@@ -1,9 +1,10 @@
-.play-screen{height:100vh;display:flex;flex-direction:column;box-sizing:border-box;padding-top:var(--top);background:radial-gradient(ellipse at 78% 28%,#434678 0%,transparent 47%),linear-gradient(170deg,#202f54,#121e36 74%);color:#f4f7ff}
+:host{display:block;height:100%}
+.play-screen{height:100%;display:flex;flex-direction:column;box-sizing:border-box;background:radial-gradient(ellipse at 78% 28%,#434678 0%,transparent 47%),linear-gradient(170deg,#202f54,#121e36 74%);color:#f4f7ff}
 .play-header{display:flex;align-items:center;justify-content:space-between;padding:4px 18px 11px;flex-shrink:0}
-.play-header text{color:#c1d6f5;font-size:12px;font-weight:520;letter-spacing:.08em}
-.play-header view view{font-size:30px;font-weight:680;letter-spacing:.03em;margin-top:3px}
+.play-heading > text{color:#c1d6f5;font-size:12px;font-weight:520;letter-spacing:.08em}
+.play-heading > view{font-size:30px;font-weight:680;letter-spacing:.03em;margin-top:3px}
 .play-scroll{flex:1;min-height:0;height:0;width:100%}
-.play-content{padding:0 16px calc(var(--safe) + 33px);box-sizing:border-box;max-width:560px;margin:auto}
+.play-content{padding:0 16px 18px;box-sizing:border-box;max-width:560px;margin:auto}
 .lumi-welcome{display:flex;align-items:center;gap:11px;min-height:84px;padding:6px 13px;margin-bottom:13px;border:1px solid #b4d5ff30;background:#a6b9f81f;border-radius:22px}
 .lumi-welcome image{width:76px;height:76px;flex:none}
 .lumi-welcome text,.phrase-copy text{display:block}
@@ -35,9 +36,9 @@
 .track view{height:100%;background:#9be3ff}
 .review{display:flex;justify-content:space-between;font-size:13px;padding:12px 2px;color:#d7e9fc}
 .play-dock{flex:none;padding:7px 14px calc(var(--safe) + 8px)}
-.play-screen{background:radial-gradient(ellipse at 83% 19%,#3b426d 0%,transparent 43%),linear-gradient(168deg,#203251,#111e36 77%)}
+.play-screen{background:radial-gradient(ellipse at 83% 19%,#3b426d77 0%,transparent 50%),linear-gradient(168deg,#20325155,#111e3644 77%)}
 .play-content{padding-top:12px}
-.play-header view view{font-weight:660}
+.play-heading > view{font-weight:660}
 .play-grid{gap:12px}
 .play-tile{border:1px solid #dce8ff27;min-height:150px;gap:10px;box-shadow:inset 0 1px #fff2,0 6px 16px #0e192c43}
 .play-tile image{width:91px;height:84px}

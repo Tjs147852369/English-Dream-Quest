@@ -29,7 +29,7 @@ test('home keeps the native canvas clear of all primary controls on compact and 
     assert(page.data.sceneTop + page.data.sceneBottom < h)
     page.data.voiceOpen=true
     page.updateLayout()
-    assert(page.data.sceneBottom >= safe+300)
+    assert.equal(page.data.sceneBottom, safe + page.data.voiceSpace)
   }
   delete global.wx
 })
@@ -51,5 +51,36 @@ test('canvas releases the surface to a full panel and restores it for planet sel
   page.data.flight='landing'
   page.layoutScene()
   assert(page.data.sceneBottom < before)
+  delete global.wx
+})
+
+test('twenty main tab changes keep a single renderer, a warmed map and a paused playground', async () => {
+  const page=fixture(402,874,34)
+  let atlasLoads=0, atlasReady=false
+  const scene=page.scene
+  Object.assign(scene,{
+    map(){if(!atlasReady){atlasReady=true;atlasLoads++}return Promise.resolve(true)},
+    hasMap(){return atlasReady},home(){},play(){},focus(){},touch(){},cancelOrbit(){}
+  })
+  global.wx.navigateTo=()=>assert.fail('A main tab must not push a native page')
+  page.setData=function(patch,flushed){Object.assign(this.data,patch);if(flushed)queueMicrotask(flushed)}
+  page.clearTuning=page.armSleep=()=>{}
+  page.state={settings:{}}
+  for(let i=0;i<20;i++){
+    const tab=['explore','play','home'][i%3]
+    page.setPanel(tab)
+    assert.equal(page.data.activeTab,tab)
+    await new Promise(resolve=>setImmediate(resolve))
+    assert.equal(scene.active,tab!=='play')
+    if(tab==='explore')assert.equal(page.data.mapReady,true)
+  }
+  page.setPanel('home')
+  page.setPanel('explore')
+  page.setPanel('play')
+  await new Promise(resolve=>setImmediate(resolve))
+  assert.equal(page.scene,scene)
+  assert.equal(atlasLoads,1)
+  assert.equal(scene.active,false)
+  assert.equal(page.tabTimes.length,21)
   delete global.wx
 })

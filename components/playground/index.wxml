@@ -1,6 +1,6 @@
-<view class="play-screen {{reduced ? 'still' : ''}}" style="--top:{{top}}px;--safe:{{bottom}}px">
+<view class="play-screen {{reduced ? 'still' : ''}}">
   <view class="play-header">
-    <view><text>English Playground</text><view>{{listening ? '听英语' : '英语乐园'}}</view></view>
+    <view class="play-heading"><text>English Playground</text><view>{{listening ? '听英语' : '英语乐园'}}</view></view>
     <close-button bind:close="close" />
   </view>
   <scroll-view class="play-scroll" scroll-y enhanced show-scrollbar="{{false}}">
@@ -30,5 +30,4 @@
       </view>
     </view>
   </scroll-view>
-  <view class="play-dock"><dream-nav active="play" bind:pick="nav" /></view>
 </view>

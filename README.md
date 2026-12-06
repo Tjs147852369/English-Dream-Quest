@@ -40,7 +40,12 @@
 
 原生微信小程序使用 WXML、WXSS 和 JavaScript。WebGL 绘制 Lumi 与星图，GLB 与动画状态机负责模型和动作，低画质和无 WebGL 时可降级。课程和口语使用按需分包，音频管理统一暂停、重播和释放，学习记录保存在本机。 [架构图](docs/ARCHITECTURE.md)
 
-1. 克隆审核后提供的 GitHub 仓库。当前整理为本地预审，仓库地址在确认后补入。
+1. 克隆 GitHub 仓库。
+
+   ~~~sh
+   git clone https://github.com/Tjs147852369/English-Dream-Quest.git
+   cd English-Dream-Quest
+   ~~~
 2. 在项目根目录复制游客版模板。如果已有本机配置，保留原文件。
 
    ~~~sh

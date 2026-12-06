@@ -34,7 +34,7 @@ test('home keeps the native canvas clear of all primary controls on compact and 
   delete global.wx
 })
 
-test('canvas releases the surface to a full panel and restores it for planet selection and flight', () => {
+test('canvas releases the surface to a full panel and keeps matching bounds for map details', () => {
   const page=fixture(402,874,34)
   page.data.panel='parents'
   page.layoutScene()
@@ -47,7 +47,7 @@ test('canvas releases the surface to a full panel and restores it for planet sel
   const before=page.data.sceneBottom
   page.data.target={id:'animals'}
   page.layoutScene()
-  assert(page.data.sceneBottom > before)
+  assert.equal(page.data.sceneBottom,before)
   page.data.flight='landing'
   page.layoutScene()
   assert(page.data.sceneBottom < before)

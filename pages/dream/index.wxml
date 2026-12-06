@@ -5,7 +5,7 @@
   <image wx:if="{{skyVisited}}" class="dream-sky map-sky {{panel ? '' : 'sky-hidden'}}" src="/assets/dream-map-sky.jpg" mode="scaleToFill" aria-hidden="true" />
   <view class="scene-backdrop {{maskScene ? 'scene-hidden' : sceneSync ? 'scene-sync' : ''}}" style="top:{{sceneTop}}px;height:{{sceneHeight}}px">
     <canvas id="dream-scene" class="scene" type="webgl" aria-hidden="true"
-      bindtap="sceneTap" bindtouchstart="sceneStart" bindtouchmove="sceneMove" bindtouchend="sceneEnd" bindtouchcancel="mapCancel"></canvas>
+      bindtap="sceneTap"></canvas>
   </view>
   <view class="dream-ui">
   <view class="shade" aria-hidden="true"></view>
@@ -73,7 +73,7 @@
 
   <view wx:if="{{panel === 'explore'}}" class="universe">
     <view class="map-title" bindlongpress="togglePerformance"><text>Dream Universe</text><view>星空探险</view></view>
-    <view wx:if="{{mapReady}}" class="map-touch" bindtouchstart="mapStart" catchtouchmove="mapMove" bindtouchend="mapEnd" bindtouchcancel="mapCancel" aria-label="拖动宇宙地图或点击星球"></view>
+    <view wx:if="{{mapReady}}" class="map-touch" catchtouchstart="mapStart" catchtouchmove="mapMove" catchtouchend="mapEnd" catchtouchcancel="mapCancel" aria-label="拖动宇宙地图或点击星球"></view>
     <view wx:elif="{{sceneFailed || mapFailed}}" class="fallback-map" aria-label="简化宇宙地图">
       <button wx:for="{{worlds}}" wx:key="id" class="fallback-planet fallback-{{item.id}}" style="--hue:{{item.hue}}" data-id="{{item.id}}" bindtap="selectWorld">
         <image class="planet-thumb" src="/assets/planets/{{item.id}}.png" mode="aspectFit" /><text>{{item.name}}</text>
@@ -84,8 +84,10 @@
       <image src="/assets/recenter.svg" mode="aspectFit" />
     </view>
     <view wx:if="{{!target}}" class="map-caption">{{mapReady ? '拖动星空，选择一颗星球' : (sceneFailed || mapFailed) ? '简化地图 · 轻触星球开始探索' : '正在打开宇宙地图'}}</view>
-    <view wx:else class="planet-sheet">
-      <view class="planet-title"><view><text>{{target.english}}</text><view>{{target.name}}</view></view><close-button label="返回宇宙全景" bind:close="resetFocus" /></view>
+    <view wx:else class="planet-sheet" catchtap="keepPlanetSheetTouch" catchtouchmove="keepPlanetSheetTouch">
+      <view class="planet-title"><view><text>{{target.english}}</text><view>{{target.name}}</view></view><button class="planet-close" aria-label="返回宇宙全景" catchtap="resetFocus" hover-class="planet-close-pressed" hover-start-time="0">
+        <view class="planet-close-disc" aria-hidden="true"></view>
+      </button></view>
 
       <button class="panel-button visit" bindtap="enterPlanet">开始学习 <text>›</text></button>
     </view>

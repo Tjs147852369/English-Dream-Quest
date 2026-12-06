@@ -107,12 +107,13 @@ Page({
   layoutScene(patch = {}, afterLayout) {
     if (!this.viewport) return
     const {width, height, density, hitTop, hitBottom, navTop, bottom, voiceSpace} = this.viewport
-    const {panel, target, flight, voiceOpen, sceneFailed} = {...this.data,...patch}
+    const {panel, flight, voiceOpen, sceneFailed} = {...this.data,...patch}
     const span = Math.max(28, Math.min((hitBottom - hitTop) * .86, width * 1.04, 450))
     const origin = hitTop + Math.max(0, hitBottom - hitTop - span) * .48 + span * .568
     const map = panel === 'explore'
     const sceneTop = Math.round(map ? navTop + 69 : flight ? navTop + 12 : hitTop)
-    const sceneBottom = Math.round(bottom + (flight ? 107 : map ? (target ? 263 : 157) : voiceOpen ? voiceSpace : 200))
+    // Keep native WebGL outside the details sheet in both map states.
+    const sceneBottom = Math.round(bottom + (flight ? 107 : map ? 263 : voiceOpen ? voiceSpace : 200))
     const covered = panel && !map || sceneFailed
     const maskScene = !!covered || height - sceneTop - sceneBottom < 30
     const stage = {span, origin, clip:{top:sceneTop, bottom:sceneBottom}}
@@ -225,30 +226,34 @@ Page({
   resetTouch() { if (this.scene) this.scene.touch(0, 0) },
 
   sceneTap() { if (!this.data.panel) this.interact() },
-  sceneStart(event) { if (this.data.panel === 'explore') this.mapStart(event) },
-  sceneMove(event) { if (this.data.panel === 'explore') this.mapMove(event) },
-  sceneEnd(event) { if (this.data.panel === 'explore') this.mapEnd(event) },
-
   mapStart(event) {
     if (this.data.flight || !this.scene) return
-    this.scene.startOrbit((event.touches || []).slice(0,2).map(position).filter(Boolean), Date.now())
+    const points = (event.touches || []).slice(0,2).map(position).filter(Boolean)
+    if (points.length === 1) this.mapTapAllowed = !this.scene.isMapRestoring()
+    this.scene.startOrbit(points, Date.now())
   },
 
   mapMove(event) {
     if (this.data.flight || !this.scene) return
     this.scene.moveOrbit((event.touches || []).slice(0,2).map(position).filter(Boolean), Date.now(),
-      () => { if (this.data.target) this.resetFocus() })
+      () => this.clearPlanetFocus())
   },
 
   mapEnd(event) {
     if (this.data.flight || !this.scene) return
-    if (this.scene.endOrbit(event.touches?.length || 0, Date.now())) {
+    const remaining = event.touches?.length || 0
+    const tap = this.scene.endOrbit(remaining, Date.now()) && this.mapTapAllowed
+    if (!remaining) this.mapTapAllowed = false
+    if (tap) {
       const point = position(event.changedTouches?.[0])
       if (point) this.selectPlanet(this.scene.pick(point.x, point.y))
     }
   },
 
-  mapCancel() { this.scene?.cancelOrbit() },
+  mapCancel() {
+    this.mapTapAllowed = false
+    this.scene?.cancelOrbit()
+  },
   resetMapView() {
     if (this.data.flight) return
     if (this.data.target) this.resetFocus()
@@ -418,21 +423,27 @@ Page({
   selectWorld(event) { this.selectPlanet(event.currentTarget.dataset.id) },
 
   selectPlanet(id) {
-    if (this.data.flight) return
+    if (this.data.flight || this.data.panel !== 'explore' || this.scene?.isMapRestoring()) return
     const target = worlds.find(item => item.id === id)
     if (!target) return
     if (this.scene && this.isMap) this.scene.focus(id)
     audio.music()
     audio.sound('select')
     this.setData({target})
-    this.layoutScene()
   },
 
+  keepPlanetSheetTouch() {},
+
   resetFocus() {
-    if (this.data.flight) return
-    if (this.scene) this.scene.focus('')
-    this.setData({ target: null })
-    this.layoutScene()
+    if (!this.data.target || this.data.flight) return
+    this.mapCancel()
+    this.clearPlanetFocus()
+  },
+
+  clearPlanetFocus() {
+    if (!this.data.target) return
+    this.scene?.focus('')
+    this.setData({target:null})
   },
 
   enterPlanet() {

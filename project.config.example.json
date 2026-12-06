@@ -1,0 +1,61 @@
+{
+  "description": "英语梦游记 · English Dream Quest",
+  "miniprogramRoot": "./",
+  "compileType": "miniprogram",
+  "appid": "touristappid",
+  "projectname": "english-dream-quest",
+  "libVersion": "3.7.3",
+  "setting": {
+    "es6": true,
+    "minified": true,
+    "urlCheck": true
+  },
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "folder",
+        "value": ".git"
+      },
+      {
+        "type": "file",
+        "value": "README.md"
+      },
+      {
+        "type": "folder",
+        "value": "tests"
+      },
+      {
+        "type": "folder",
+        "value": "previews"
+      },
+      {
+        "type": "folder",
+        "value": "backend"
+      },
+      {
+        "type": "folder",
+        "value": "design"
+      },
+      {
+        "type": "folder",
+        "value": "docs"
+      },
+      {
+        "type": "folder",
+        "value": "portfolio"
+      },
+      {
+        "type": "folder",
+        "value": "release-local"
+      },
+      {
+        "type": "file",
+        "value": "project.config.example.json"
+      },
+      {
+        "type": "file",
+        "value": "project.private.config.json"
+      }
+    ]
+  }
+}

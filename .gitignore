@@ -1,0 +1,32 @@
+# 微信账号配置、开发工具状态和预览码
+/project.config.json
+/project.private.config.json
+/project.*.local.json
+/previews/*qr*.png
+/previews/*qrcode*
+/previews/*scratch*
+
+# 凭证与环境配置
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.mobileprovision
+*.secrets.json
+
+# 本机学习数据、录音与临时验收材料
+/local-data/
+/recordings/
+/uploads/
+/release-local/
+*.sqlite
+*.sqlite3
+*.log
+
+# 系统及依赖缓存
+.DS_Store
+node_modules/
+__pycache__/

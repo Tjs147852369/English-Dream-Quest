@@ -1,0 +1,6 @@
+<view wx:if="{{particles.length}}" class="burst" aria-hidden="true" bindanimationend="finish">
+  <view wx:for="{{particles}}" wx:key="index" class="spark {{item.star ? 'star' : 'ribbon'}}"
+    style="left:{{item.x}}%;top:{{item.y}}%;--dx:{{item.dx}}px;--dy:{{item.dy}}px;--turn:{{item.spin}}deg;--paper:{{item.color}}">
+    <image wx:if="{{item.star}}" src="/assets/star.svg" mode="aspectFit" />
+  </view>
+</view>

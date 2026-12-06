@@ -3,7 +3,7 @@
   bindtouchstart="trackTouch" bindtouchmove="trackTouch" bindtouchend="resetTouch" bindtouchcancel="resetTouch">
   <image class="dream-sky" src="/assets/dream-home-sky.jpg" mode="scaleToFill" aria-hidden="true" />
   <image wx:if="{{skyVisited}}" class="dream-sky map-sky {{panel ? '' : 'sky-hidden'}}" src="/assets/dream-map-sky.jpg" mode="scaleToFill" aria-hidden="true" />
-  <view class="scene-backdrop {{maskScene ? 'scene-hidden' : ''}}" style="top:{{sceneTop}}px;bottom:{{sceneBottom}}px">
+  <view class="scene-backdrop {{maskScene ? 'scene-hidden' : sceneSync ? 'scene-sync' : ''}}" style="top:{{sceneTop}}px;height:{{sceneHeight}}px">
     <canvas id="dream-scene" class="scene" type="webgl" aria-hidden="true"
       bindtap="sceneTap" bindtouchstart="sceneStart" bindtouchmove="sceneMove" bindtouchend="sceneEnd" bindtouchcancel="mapCancel"></canvas>
   </view>

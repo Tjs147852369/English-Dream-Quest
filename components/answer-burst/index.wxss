@@ -1,0 +1,11 @@
+.burst{z-index:2;position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
+.burst{animation:burst-lifetime 760ms linear both}
+.spark{position:absolute;animation:scatter 760ms cubic-bezier(.14,.52,.3,1) both}
+.star,.star image{display:block;width:12px;height:12px}
+.ribbon{width:4px;height:9px;border-radius:2px;background:var(--paper)}
+@keyframes scatter{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.35)}
+  20%{opacity:1}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--turn)) scale(.65)}
+}
+@keyframes burst-lifetime{from{opacity:1}to{opacity:.98}}

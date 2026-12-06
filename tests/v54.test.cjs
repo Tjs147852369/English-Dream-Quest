@@ -68,8 +68,13 @@ test('third question uses its own native audio context, repeats, pauses, and rel
     function correct(){
       const option=question().id
       const event={currentTarget:{dataset:{id:option}}}
-      if(animalPage)page.chooseAnswer(event)
-      else page.pick(event)
+      const answer=()=>animalPage?page.chooseAnswer(event):page.pick(event)
+      answer()
+      const attempts=animalPage?page.session.attempts:page.attempts
+      const stars=progress.stars(page.state)
+      answer()
+      assert.equal(animalPage?page.session.attempts:page.attempts,attempts)
+      assert.equal(progress.stars(page.state),stars)
       page.next()
     }
     correct();correct()

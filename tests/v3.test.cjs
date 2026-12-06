@@ -36,9 +36,9 @@ test('fruit and rainbow media, difficulty gates and activity answers match the r
   assert(!grade(recipe,[recipe.correct[0],recipe.correct[0]]))
 })
 
-test('3D forest and new destinations are valid indexed meshes with different scenery', () => {
+test('3D course destinations are valid indexed meshes with different scenery', () => {
   const sizes=[]
-  for(const id of ['forest','fruit','rainbow','life']) {
+  for(const id of ['fruit','rainbow','life']) {
     const loaded=[]
     const scene=createScenery(id,mesh=>{
       const size=mesh.vertices.length/9
@@ -126,7 +126,7 @@ test('all runtime packages stay below two megabytes of source and media', () => 
   }
   const all=manifest.subpackages.map(pkg=>size(path.join(root,pkg.root)))
   const main=['app.js','app.json','app.wxss','sitemap.json','assets','lib','pages'].reduce((sum,file)=>sum+size(path.join(root,file)),0)
-  assert.equal(all.length,8)
+  assert.equal(all.length,7)
   assert(manifest.subpackages.some(pkg=>pkg.root==='speech'))
   assert([main,...all].every(value=>value<2_000_000))
 })

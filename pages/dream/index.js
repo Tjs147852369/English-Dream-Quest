@@ -25,7 +25,7 @@ Page({
     worlds, phrases, phrase: phrases[0], stars: 0, activeTab: 'home', panel: '', playVisited:false, skyVisited:false,
     target: null, flight: '', pausedAudio: false, sceneFailed: false, mapFailed: false, mapReady: false, settings: {},
     top: 26, bottom: 0, navTop: 77, capsuleSpace: 104, dialogueTop: 224, hitTop: 285, hitHeight: 283,
-    voiceSpace:299, sceneTop: 285, sceneBottom: 198, maskScene: false
+    voiceSpace:299, sceneTop: 285, sceneBottom: 198, sceneHeight: 1, maskScene: false, sceneSync: true
   },
 
   onLoad(options) { this.updateLayout(); if(options?.panel === 'explore')this.setPanel('explore') },
@@ -50,6 +50,8 @@ Page({
 
   onHide() {
     this.visible = false
+    this.pendingFrame=null
+    this.committedGeometry=null
     this.stopPerformance()
     this.closeVoice()
     this.clearTuning()
@@ -82,7 +84,7 @@ Page({
     this.refresh()
   },
 
-  updateLayout() {
+  updateLayout(patch = {}, afterLayout) {
     const info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()
     const capsule = wx.getMenuButtonBoundingClientRect()
     const { windowWidth: width, windowHeight: height } = info
@@ -92,21 +94,20 @@ Page({
     const navTop = (hasCapsule ? capsule.bottom : top + 35) + (height < 690 ? 9 : 17)
     const brandHeight = Math.min(106, width * .126 + 43)
     const dialogueTop = Math.max(navTop + brandHeight, height * .25)
-    const talking=this.data.voiceOpen
+    const talking=patch.voiceOpen ?? this.data.voiceOpen
     const hitTop = talking ? navTop + (height < 690 ? 72 : 86) : dialogueTop + 56
     const voiceSpace = height < 690 ? 284 : 299
     const hitBottom = height - bottom - (talking ? voiceSpace : 206)
     const layout = { top, bottom, navTop, capsuleSpace: hasCapsule ? width - capsule.left + 10 : 18,
       dialogueTop, hitTop, voiceSpace, hitHeight: Math.max(0, hitBottom - hitTop) }
-    if (Object.keys(layout).some(key=>layout[key]!==this.data[key])) this.setData(layout)
     this.viewport = { width, height, density: info.pixelRatio, hitTop, hitBottom, navTop, bottom, voiceSpace }
-    this.layoutScene()
+    this.layoutScene({...layout,...patch}, afterLayout)
   },
 
-  layoutScene() {
+  layoutScene(patch = {}, afterLayout) {
     if (!this.viewport) return
     const {width, height, density, hitTop, hitBottom, navTop, bottom, voiceSpace} = this.viewport
-    const {panel, target, flight, voiceOpen, sceneFailed} = this.data
+    const {panel, target, flight, voiceOpen, sceneFailed} = {...this.data,...patch}
     const span = Math.max(28, Math.min((hitBottom - hitTop) * .86, width * 1.04, 450))
     const origin = hitTop + Math.max(0, hitBottom - hitTop - span) * .48 + span * .568
     const map = panel === 'explore'
@@ -115,14 +116,52 @@ Page({
     const covered = panel && !map || sceneFailed
     const maskScene = !!covered || height - sceneTop - sceneBottom < 30
     const stage = {span, origin, clip:{top:sceneTop, bottom:sceneBottom}}
-    this.viewport.stage = stage
-    if (this.data.sceneTop !== sceneTop || this.data.sceneBottom !== sceneBottom || this.data.maskScene !== maskScene) {
-      this.setData({sceneTop, sceneBottom, maskScene})
+    const sceneHeight = Math.max(1,height-sceneTop-sceneBottom)
+    const scene=this.scene
+    const geometry=[width,height,density,sceneTop,sceneBottom,panel].join(':')
+    const changes = {...patch,sceneTop,sceneBottom,sceneHeight,maskScene}
+    for(const key of Object.keys(changes))if(changes[key]===this.data[key])delete changes[key]
+    const after = () => { if(this.visible)afterLayout?.() }
+    if (!scene || maskScene || !this.visible) {
+      this.pendingFrame=null
+      scene?.pause()
+      if(Object.keys(changes).length)this.setData(changes,after)
+      else after()
+      return
     }
-    if (this.scene && !maskScene) this.scene.resize(width, height, density, stage)
-    if (this.scene && (maskScene || !this.visible)) this.scene.pause()
-    else this.scene?.resume()
+    if (this.committedScene===scene && this.committedGeometry===geometry && !this.pendingFrame) {
+      scene.resize(width,height,density,stage)
+      scene.resume()
+      if(Object.keys(changes).length)this.setData(changes,after)
+      else after()
+      return
+    }
+    const transition={}
+    this.pendingFrame=transition
+    scene.pause()
+    // Commit the native view bounds before refreshing its drawing buffer and projection.
+    // Reveal only after the renderer has submitted a frame using those exact bounds.
+    this.setData({...changes,sceneSync:true},()=>{
+      if(this.pendingFrame!==transition || !this.visible || this.scene!==scene)return
+      after()
+      if(this.pendingFrame!==transition)return
+      scene.resize(width,height,density,stage)
+      scene.paintFirstFrame()
+      if(this.tabStarted && !this.tabStarted.painted) {
+        const timing=this.tabStarted
+        timing.painted = true
+        const bucket=this.tabFrameTimes ||= {home:[],explore:[]}
+        if(bucket[timing.id])bucket[timing.id]=[...bucket[timing.id].slice(-23),Date.now()-timing.started]
+      }
+      this.committedScene=scene
+      this.committedGeometry=geometry
+      this.pendingFrame=null
+      this.setData({sceneSync:false},()=>{
+        if(this.visible && this.scene===scene && !this.data.maskScene && !this.pendingFrame)scene.resume()
+      })
+    })
   },
+
 
   retryScene() {
     if (!this.ready || !this.visible || this.scene || this.loadingScene) return
@@ -133,10 +172,8 @@ Page({
       try {
         const canvas = result && result[0] && result[0].node
         if (!canvas || !canvas.requestAnimationFrame) throw new Error('WebGL canvas unavailable')
-        const { width, height, density, stage } = this.viewport
         this.scene = createScene(canvas)
         this.scene.configure(this.state.settings)
-        this.scene.resize(width, height, density, stage)
         this.setData({ sceneFailed: false })
         if (this.data.panel === 'explore') this.openMap()
         this.layoutScene()
@@ -283,7 +320,7 @@ Page({
       this.layoutScene()
       const target=this.data.target
       if(target?.route) this.openPlanetCourse(target)
-      else this.openLearning(false, true)
+      else this.openLearning(false,false)
     }
   },
 
@@ -331,6 +368,7 @@ Page({
     const started = Date.now()
     const transition = {}
     this.tabTransition = transition
+    this.tabStarted = {id,started}
     const previous = this.data.activeTab
     this.closeVoice(false)
     this.clearTuning()
@@ -346,20 +384,18 @@ Page({
       this.scene?.play('Idle')
       this.isMap = false
     }
-    this.setData({panel:id === 'home' ? '' : id, activeTab:id, skyVisited:id !== 'home' || this.data.skyVisited,
+    this.updateLayout({panel:id === 'home' ? '' : id, activeTab:id, skyVisited:id !== 'home' || this.data.skyVisited,
       ...(id === 'play' ? {playVisited:true} : {target:previous === 'play' ? this.data.target : null}),
       ...(id === 'explore' ? {mapReady:!!this.scene?.hasMap(),mapFailed:false} : {})
     }, () => {
       if (this.tabTransition !== transition || !this.visible) return
       this.tabUiMs = Date.now() - started
-      this.tabTimes = [...(this.tabTimes || []).slice(-23), this.tabUiMs]
-      if (id === 'explore' && !this.isMap && !this.mapTicket) this.openMap()
+      this.tabTimes = [...(this.tabTimes || []).slice(-45), this.tabUiMs]
+      if (id === 'explore') {
+        if (this.isMap) this.scene?.focus(this.data.target?.id || '')
+        else if (!this.mapTicket) this.openMap()
+      }
     })
-    if (id === 'explore') {
-      if (this.isMap) this.scene?.focus(this.data.target?.id || '')
-      else if (this.scene?.hasMap() && !this.mapTicket) this.openMap()
-    }
-    this.updateLayout()
     this.syncGyroscope()
     this.armSleep()
   },
@@ -404,7 +440,7 @@ Page({
     const target=this.data.target
     audio.sound('select')
     if(target.route)this.openPlanetCourse(target,false,true)
-    else this.openLearning(false,false,true)
+    else this.openLearning(false,true)
   },
 
   openPlanetCourse(target,review=false,learn=false) {
@@ -416,20 +452,20 @@ Page({
       complete:()=>{this.navigating=false} })
   },
 
-  openAnimal() { this.openLearning(false, false) },
+  openAnimal() { this.openLearning(false) },
   openReview() {
     const key=progress.review(this.state,1)[0] || ''
     const route=key.includes(':') ? key.split(':')[0] : ''
     const destination=worlds.find(world=>world.route===route)
     if(destination)this.openPlanetCourse(destination,true)
-    else this.openLearning(true,false)
+    else this.openLearning(true)
   },
 
-  openLearning(review, welcome, learn=false) {
+  openLearning(review, learn=false) {
     if (this.navigating) return
     this.navigating = true
     wx.navigateTo({
-      url: welcome ? '/worlds/forest/index' : '/learning/planet/index?' + (learn ? 'learn=1' : 'review=' + (review ? '1' : '0')),
+      url: '/learning/planet/index?' + (learn ? 'learn=1' : 'review=' + (review ? '1' : '0')),
       fail: () => {
         if (this.scene && this.data.target) this.scene.focus(this.data.target.id)
         wx.showToast({ title: '暂时无法进入，试一次吧', icon: 'none' })

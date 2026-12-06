@@ -37,7 +37,6 @@
       <button class="quiet-more" bindtap="toggleMore">{{more ? '收起更多内容' : '更多练习'}}</button>
       <block wx:if="{{more}}">
         <button wx:if="{{reviewIds.length}}" class="review" bindtap="startReview">复习单词 <text>›</text></button>
-        <button class="review" bindtap="visitForest">去溪光森林找动物 <text>›</text></button>
         <button class="review" bindtap="trainWithLumi">和 Lumi 练动物单词 <text>›</text></button>
       </block>
     </block>
@@ -81,24 +80,23 @@
           </view>
           <view wx:if="{{matchingPrompt || help || !voice || pausedAudio}}" class="sentence">{{mode.id === 'rescue' ? gameWord.rescue : gameWord.en}}</view>
           <view class="quiz-grid cols-{{options.length === 3 ? 3 : 2}}">
-            <view wx:for="{{options}}" wx:key="id" role="button" class="quiz-option animal-option {{phase === 'correct' && gameWord.id === item.id ? 'quiz-right' : ''}} {{retryId === item.id ? 'quiz-retry' : ''}}"
+            <view wx:for="{{options}}" wx:key="id" role="button" class="quiz-option animal-option {{phase === 'correct' && gameWord.id === item.id ? 'quiz-right' : ''}} {{short && !reduced && phase === 'correct' && gameWord.id === item.id ? 'quiz-pop' : ''}} {{retryId === item.id ? 'quiz-retry' : ''}}"
               data-id="{{item.id}}" bindtap="chooseAnswer" aria-label="{{item.zh}}" hover-class="pressed">
               <image src="{{item.head}}" mode="aspectFit" /><text>{{item.zh}}</text>
+              <answer-burst wx:if="{{short && !reduced && phase === 'correct' && gameWord.id === item.id}}" />
             </view>
           </view>
         </block>
 
         <view wx:elif="{{mode.id === 'match'}}" class="matching">
-          <view class="match-words">
-            <button wx:for="{{targets}}" wx:key="id" class="word-tile {{selected === item.id ? 'chosen' : ''}} {{paired[item.id] ? 'paired' : ''}}"
+          <view wx:for="{{targets}}" wx:key="id" class="match-row">
+            <view role="button" class="word-tile match-card {{selected === item.id ? 'chosen' : ''}} {{paired[item.id] ? 'paired' : ''}}"
               data-id="{{item.id}}" data-label="{{item.en}}" bindtap="selectMatch" bindtouchstart="dragStart" catchtouchmove="dragMove"
-              bindtouchend="dragEnd" bindtouchcancel="clearDrag">{{item.en}}</button>
-          </view>
-          <view class="match-pictures">
-            <button wx:for="{{pictures}}" wx:key="id" class="match-target {{paired[item.id] ? 'paired' : ''}} {{retryId === item.id ? 'retry' : ''}}"
-              data-id="{{item.id}}" bindtap="matchPicture" aria-label="{{item.zh}}">
-              <image src="{{item.head}}" mode="aspectFit" /><text>{{item.zh}}</text>
-            </button>
+              bindtouchend="dragEnd" bindtouchcancel="clearDrag"><text>{{item.en}}</text></view>
+            <view role="button" class="match-target match-card {{paired[pictures[index].id] ? 'paired' : ''}} {{retryId === pictures[index].id ? 'retry' : ''}}"
+              data-id="{{pictures[index].id}}" bindtap="matchPicture" aria-label="{{pictures[index].zh}}">
+              <image src="{{pictures[index].head}}" mode="aspectFit" /><text>{{pictures[index].zh}}</text>
+            </view>
           </view>
         </view>
 

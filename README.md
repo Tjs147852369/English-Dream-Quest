@@ -26,7 +26,6 @@ node --test tests/*.test.cjs
 | 资源目录 | 生成提示 |
 | --- | --- |
 | `learning/assets/animals/` | 5×3 无字图集，15 只可辨认动物的全身肖像，柔软 3D 材质和浅鼠尾草背景 |
-| `worlds/forest/assets/` | 金色树隙光、瀑布、溪流和木桥的低视角童话森林。互动动物沿用原图，猫尾、狗尾、兔耳、鱼鳍和鸟翼从各自的原插画分层 |
 | `worlds/fruit/assets/` | 4×3 无字水果图集，奶油背景。另一张为清晨果园，含巨型苹果、篮子和暖灯果汁小屋 |
 | `worlds/rainbow/assets/`、`worlds/numbers/assets/`、`worlds/letters/assets/`、`worlds/life/assets/` | 统一画风的四格场景图，依次为虹桥城堡、数字轨道城市、字母广场和微型生活小镇 |
 | `worlds/cabin/assets/` | 暖金室内光、紫蓝软装、星空圆窗、专属充电床和书架的原创宇宙卧室 |

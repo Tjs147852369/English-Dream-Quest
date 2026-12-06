@@ -169,8 +169,6 @@ Page({
 
   trainWithLumi(){stations(wx,'animals','word',this.data.word?.id)},
 
-  visitForest() { wx.navigateTo({ url:'/worlds/forest/index' }) },
-
   toggleMore() { this.setData({more:!this.data.more}) },
 
   beginShort() {

@@ -11,7 +11,8 @@
   "style": "v2",
   "usingComponents": {
     "close-button": "/components/close-button/index",
-    "dream-nav": "/components/dream-nav/index"
+    "dream-nav": "/components/dream-nav/index",
+    "answer-burst": "/components/answer-burst/index"
   },
   "sitemapLocation": "sitemap.json",
   "subpackages": [
@@ -55,12 +56,6 @@
       "root": "speech",
       "pages": [
         "station/index"
-      ]
-    },
-    {
-      "root": "worlds/forest",
-      "pages": [
-        "index"
       ]
     }
   ]

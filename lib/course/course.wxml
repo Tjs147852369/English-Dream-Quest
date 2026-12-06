@@ -98,12 +98,13 @@
         <view wx:if="{{hint || (question.listen && (!hasVoice || pausedAudio)) || (!question.listen && mode.style !== 'count' && mode.style !== 'shape' && !question.pattern && !question.showWord && !question.scripted)}}" class="word-clue">{{question.hint || question.word.en}}</view>
         <view wx:if="{{question.correct.length > 1}}" class="ingredient-line">已选 {{selection.length}} / {{question.correct.length}}</view>
         <view class="quiz-grid cols-{{question.columns}}">
-          <view wx:for="{{question.choices}}" wx:key="id" role="button" class="pick quiz-option {{selected[item.id] ? (correct ? 'quiz-right' : 'picked') : retryChoice === item.id ? 'quiz-retry' : ''}}" data-id="{{item.id}}"
+          <view wx:for="{{question.choices}}" wx:key="id" role="button" class="pick quiz-option {{selected[item.id] ? (correct ? 'quiz-right' : 'picked') : retryChoice === item.id ? 'quiz-retry' : ''}} {{short && !reduced && correct && selected[item.id] ? 'quiz-pop' : ''}}" data-id="{{item.id}}"
             bindtap="pick" aria-label="{{item.zh || item.en}}" hover-class="pressed">
             <image wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFit" />
             <view wx:elif="{{item.color}}" class="choice-color" style="background:{{item.color}}"></view>
             <view wx:elif="{{item.shape}}" class="glyph shape-{{item.shape}}"></view>
             <text class="{{item.large ? 'large-choice' : ''}}">{{item.label}}</text><text wx:if="{{item.subtitle}}" class="trans">{{item.subtitle}}</text>
+            <answer-burst wx:if="{{short && !reduced && correct && selected[item.id]}}" />
           </view>
         </view>
         <view wx:if="{{mode.ordered && selectionLabels.length}}" class="order-tray">

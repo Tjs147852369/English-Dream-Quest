@@ -8,8 +8,8 @@ delete global.Page
 
 function fixture(width, height, safeBottom) {
   const page = { ...dream, visible:true, data:{...dream.data},
-    setData(patch) { Object.assign(this.data, patch) },
-    scene: { resize(w,h,ratio,stage) { this.stage = stage }, resume(){ this.active=true }, pause(){ this.active=false } }}
+    setData(patch,flush) { Object.assign(this.data, patch);flush?.() },
+    scene: { resize(w,h,ratio,stage) { this.stage = stage }, paintFirstFrame(){}, resume(){ this.active=true }, pause(){ this.active=false } }}
   global.wx = {
     getWindowInfo:()=>({windowWidth:width,windowHeight:height,screenHeight:height,pixelRatio:2,statusBarHeight:24,
       safeArea:{bottom:height-safeBottom}}),
@@ -82,5 +82,43 @@ test('twenty main tab changes keep a single renderer, a warmed map and a paused 
   assert.equal(atlasLoads,1)
   assert.equal(scene.active,false)
   assert.equal(page.tabTimes.length,21)
+  delete global.wx
+})
+
+test('twenty round trips commit matching bounds before submitting the first home frame',()=>{
+  const page=fixture(402,874,34)
+  const queue=[]
+  const scene=page.scene
+  const frames=[]
+  Object.assign(scene,{
+    mode:'home',
+    hasMap(){return true},map(){this.mode='map';return Promise.resolve(true)},
+    home(){this.mode='home'},play(){},focus(){},touch(){},cancelOrbit(){},
+    paintFirstFrame(){
+      assert(page.data.sceneSync)
+      assert.equal(this.active,false)
+      assert.deepEqual(this.stage.clip,{top:page.data.sceneTop,bottom:page.data.sceneBottom})
+      assert.equal(page.data.sceneHeight,874-page.data.sceneTop-page.data.sceneBottom)
+      frames.push(this.mode)
+    }
+  })
+  page.state={settings:{}}
+  page.clearTuning=page.armSleep=()=>{}
+  page.setData=function(changes,flush){Object.assign(this.data,changes);if(flush)queue.push(flush)}
+  const flush=()=>{while(queue.length)queue.shift()()}
+  for(let i=0;i<20;i++){
+    page.setPanel('explore');flush()
+    page.setPanel('home');flush()
+  }
+  assert.deepEqual(frames,Array.from({length:20},()=>['map','home']).flat())
+  assert.equal(page.tabFrameTimes.home.length,20)
+  page.setPanel('explore')
+  page.setPanel('home')
+  flush()
+  assert.equal(frames.length,41)
+  assert.equal(frames.at(-1),'home')
+  assert.equal(page.data.sceneSync,false)
+  assert.equal(scene.active,true)
+  assert.equal(page.scene,scene)
   delete global.wx
 })

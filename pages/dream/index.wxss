@@ -11,7 +11,8 @@
 .dream-sky, .dream-ui { position:absolute; top:0; left:0; width:100%; height:100%; }
 .dream-sky { pointer-events:none; }
 .scene-backdrop { position:absolute; left:0; width:100%; overflow:hidden; }
-.scene-backdrop.scene-hidden { visibility:hidden; height:0; }
+.scene-backdrop.scene-hidden { visibility:hidden; height:0 !important; }
+.scene-backdrop.scene-sync { visibility:hidden; }
 .scene { pointer-events:auto; }
 .dream-ui { z-index:1; pointer-events:none; }
 .dream-ui button, .dream-ui .utility, .dream-ui .launch, .dream-ui .dock, .dream-ui .panel-wrap, .dream-ui .home-voice, .dream-ui .map-touch { pointer-events:auto; }
